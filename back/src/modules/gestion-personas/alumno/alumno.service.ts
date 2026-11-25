@@ -5,7 +5,7 @@ import {
   NotFoundError,
   ValidationError,
 } from "../../../shared/errors/app-error.js";
-import { esMenorDeEdad } from "../../../shared/utils/edad.js";
+import { cumplioLaEdad, esMenorDeEdad } from "../../../shared/utils/edad.js";
 import { fechaActualArgentina } from "../../../shared/utils/fecha-argentina.js";
 import type { Solicitante } from "../../../shared/utils/solicitante.types.js";
 import type { IAutorizacion } from "../../gestion-usuarios/rol/interface/i-autorizacion.js";
@@ -30,6 +30,15 @@ import type {
   TutorResuelto,
 } from "./alumno.types.js";
 import type { IInfoAlumnos } from "./interface/i-info-alumnos.js";
+
+// El centro no recibe alumnos más chicos: ninguna actividad está pensada para esa edad.
+const EDAD_MINIMA_ALUMNO = 5;
+
+function verificarEdadMinima(fechaNacimiento: Date): void {
+  if (!cumplioLaEdad(fechaNacimiento, EDAD_MINIMA_ALUMNO, fechaActualArgentina())) {
+    throw new ValidationError(`El alumno tiene que tener al menos ${EDAD_MINIMA_ALUMNO} años`);
+  }
+}
 
 type CamposDeUsuario =
   "nombre" | "apellido" | "dni" | "email" | "telefono" | "fecha_nacimiento" | "direccion";
@@ -72,6 +81,7 @@ export class AlumnoService implements IInfoAlumnos {
         "Una profesora carga los datos del tutor; elegir una cuenta existente es de la propietaria",
       );
     }
+    verificarEdadMinima(input.fecha_nacimiento);
     const menor = esMenorDeEdad(input.fecha_nacimiento, fechaActualArgentina());
     if (menor) {
       if (!input.tutor) throw new ValidationError("Un alumno menor de 18 años necesita un tutor");
@@ -150,6 +160,7 @@ export class AlumnoService implements IInfoAlumnos {
   // tutor se quita y pasa a necesitar su propio email.
   async actualizar(id: number, input: ActualizarAlumnoInput): Promise<Alumno> {
     const alumno = await this.obtenerPorId(id);
+    if (input.fecha_nacimiento) verificarEdadMinima(input.fecha_nacimiento);
     const fechaNacimiento = input.fecha_nacimiento ?? alumno.usuario.fecha_nacimiento;
     const menor = esMenorDeEdad(fechaNacimiento, fechaActualArgentina());
 

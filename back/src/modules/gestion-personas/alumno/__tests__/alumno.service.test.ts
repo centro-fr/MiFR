@@ -189,6 +189,24 @@ describe("AlumnoService", () => {
       );
     });
 
+    it("da de alta a un alumno que cumple 5 años hoy", async () => {
+      repositorio.crear.mockResolvedValue(menorConTutor);
+
+      await servicio.crear({ ...altaMenor, fecha_nacimiento: new Date("2021-10-08T00:00:00Z") }, PROPIETARIA);
+
+      expect(repositorio.crear).toHaveBeenCalled();
+    });
+
+    it("rechaza a un alumno que todavía no cumplió 5 años, antes de buscar el DNI", async () => {
+      const alta = { ...altaMenor, fecha_nacimiento: new Date("2021-10-09T00:00:00Z") };
+
+      await expect(servicio.crear(alta, PROPIETARIA)).rejects.toThrow(
+        new ValidationError("El alumno tiene que tener al menos 5 años"),
+      );
+      expect(usuarios.buscarPorDni).not.toHaveBeenCalled();
+      expect(repositorio.crear).not.toHaveBeenCalled();
+    });
+
     it("da de alta a un menor con un tutor nuevo", async () => {
       repositorio.crear.mockResolvedValue(menorConTutor);
 
@@ -379,6 +397,15 @@ describe("AlumnoService", () => {
         {},
         undefined,
       );
+    });
+
+    it("rechaza una fecha de nacimiento nueva con la que el alumno tendría menos de 5 años", async () => {
+      repositorio.buscarPorId.mockResolvedValue(menorConTutor);
+
+      await expect(
+        servicio.actualizar(1, { fecha_nacimiento: new Date("2022-01-15T00:00:00Z") }),
+      ).rejects.toThrow(new ValidationError("El alumno tiene que tener al menos 5 años"));
+      expect(repositorio.actualizar).not.toHaveBeenCalled();
     });
 
     it("cambia el tutor de un menor", async () => {
