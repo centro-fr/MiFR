@@ -136,7 +136,7 @@ export function AlumnoEdicionForm({ alumno, esPropietaria, onCancelar, onGuardad
               <CampoFecha
                 id="campo-fecha-nacimiento"
                 min={limitesFechaNacimiento.min}
-                max={limitesFechaNacimiento.max}
+                max={limitesFechaNacimiento.maxAlumno}
                 value={formulario.watch("usuario.fecha_nacimiento") ?? ""}
                 onChange={(v) => formulario.setValue("usuario.fecha_nacimiento", v, { shouldDirty: true, shouldValidate: true })}
                 aria-invalid={Boolean(errores.usuario?.fecha_nacimiento)}

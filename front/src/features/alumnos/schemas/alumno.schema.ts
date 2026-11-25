@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { calcularEdad, esMenorDeEdad, obtenerLimitesFechaNacimiento } from "../utils/edad";
+import { calcularEdad, EDAD_MINIMA_ALUMNO, esMenorDeEdad, obtenerLimitesFechaNacimiento } from "../utils/edad";
 
 export const nombrePersona = z
   .string()
@@ -69,7 +69,11 @@ export const fechaNacimientoRegex = z
   .refine((val) => {
     const edad = calcularEdad(val);
     return edad !== null;
-  }, "La edad no puede superar los 120 años");
+  }, "La edad no puede superar los 120 años")
+  .refine(
+    (val) => val <= obtenerLimitesFechaNacimiento().maxAlumno,
+    `El alumno tiene que tener al menos ${EDAD_MINIMA_ALUMNO} años`,
+  );
 
 export const tutorFormSchema = z
   .object({

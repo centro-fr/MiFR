@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { calcularEdad, esMenorDeEdad } from "../edad";
+import { calcularEdad, esMenorDeEdad, obtenerLimitesFechaNacimiento } from "../edad";
 
 describe("Utilidad calcularEdad y esMenorDeEdad", () => {
   beforeEach(() => {
@@ -42,5 +42,19 @@ describe("Utilidad calcularEdad y esMenorDeEdad", () => {
     expect(esMenorDeEdad("2008-01-01")).toBe(false);
     // Nacido en 1995 -> 31 años
     expect(esMenorDeEdad("1995-05-20")).toBe(false);
+  });
+});
+
+describe("obtenerLimitesFechaNacimiento", () => {
+  it("toma como último nacimiento posible de un alumno el día en que hoy cumple 5 años", () => {
+    expect(obtenerLimitesFechaNacimiento(new Date(2026, 9, 10))).toEqual({
+      min: "1906-10-10",
+      max: "2026-10-10",
+      maxAlumno: "2021-10-10",
+    });
+  });
+
+  it("no corre el límite al 1 de marzo cuando hoy es 29 de febrero", () => {
+    expect(obtenerLimitesFechaNacimiento(new Date(2024, 1, 29)).maxAlumno).toBe("2019-02-28");
   });
 });

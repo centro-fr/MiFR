@@ -1,19 +1,35 @@
+// La misma edad mínima que el back (alumno.service.ts).
+export const EDAD_MINIMA_ALUMNO = 5;
 export const EDAD_MAXIMA_ALUMNO = 120;
 
+// Si hoy es 29 de febrero y el año de destino no es bisiesto, queda el 28: el 1 de marzo correría
+// el límite un día.
+function restarAnios(fecha: Date, anios: number): Date {
+  const resultado = new Date(fecha);
+  resultado.setFullYear(resultado.getFullYear() - anios);
+  if (resultado.getMonth() !== fecha.getMonth()) resultado.setDate(0);
+  return resultado;
+}
+
+function formatearFecha(fecha: Date): string {
+  return [
+    fecha.getFullYear().toString().padStart(4, "0"),
+    (fecha.getMonth() + 1).toString().padStart(2, "0"),
+    fecha.getDate().toString().padStart(2, "0"),
+  ].join("-");
+}
+
+/**
+ * Límites para los calendarios de fecha de nacimiento. `max` es hoy (sirve para el tutor y para
+ * fechas que no pueden ser futuras); `maxAlumno`, el último día en que pudo nacer un alumno.
+ */
 export function obtenerLimitesFechaNacimiento(fechaActual = new Date()) {
   const hoy = new Date(fechaActual.getFullYear(), fechaActual.getMonth(), fechaActual.getDate());
-  const fechaMinima = new Date(hoy);
-  fechaMinima.setFullYear(fechaMinima.getFullYear() - EDAD_MAXIMA_ALUMNO);
-  if (fechaMinima.getMonth() !== hoy.getMonth()) fechaMinima.setDate(0);
-
-  const formatear = (fecha: Date) =>
-    [
-      fecha.getFullYear().toString().padStart(4, "0"),
-      (fecha.getMonth() + 1).toString().padStart(2, "0"),
-      fecha.getDate().toString().padStart(2, "0"),
-    ].join("-");
-
-  return { min: formatear(fechaMinima), max: formatear(hoy) };
+  return {
+    min: formatearFecha(restarAnios(hoy, EDAD_MAXIMA_ALUMNO)),
+    max: formatearFecha(hoy),
+    maxAlumno: formatearFecha(restarAnios(hoy, EDAD_MINIMA_ALUMNO)),
+  };
 }
 
 /**

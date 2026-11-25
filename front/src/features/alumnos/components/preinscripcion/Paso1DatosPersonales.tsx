@@ -135,7 +135,7 @@ export function Paso1DatosPersonales({
             id="alumno-fecha-nac"
             etiquetaCalendario="Abrir calendario para la fecha de nacimiento"
             min={limitesFecha.min}
-            max={limitesFecha.max}
+            max={limitesFecha.maxAlumno}
             value={datos.fecha_nacimiento}
             onChange={(nuevaFecha) => {
               const esMenor = esMenorDeEdad(nuevaFecha);

@@ -1,4 +1,7 @@
 import { z } from "zod";
+import { EDAD_MAXIMA_ALUMNO, EDAD_MINIMA_ALUMNO, obtenerLimitesFechaNacimiento } from "../utils/edad";
+
+export { obtenerLimitesFechaNacimiento };
 
 // ---------- Contrato de /api/v1/alumnos (back: alumno.openapi.ts e inscripcion.openapi.ts) ----------
 
@@ -311,7 +314,6 @@ export interface AlumnoDetalle {
 
 // ---------- Formulario de edición (US-09) ----------
 
-export const EDAD_MAXIMA_ALUMNO = 120;
 const MAYORIA_DE_EDAD = 18;
 const PATRON_NOMBRE_PERSONA = /^[\p{L}\p{M}]+(?:[ '’.-][\p{L}\p{M}]+)*$/u;
 const PATRON_TELEFONO = /^\+?[\d\s().-]+$/u;
@@ -363,22 +365,6 @@ const nombreContactoEmergenciaSchema = z
     "Usá solo letras, espacios, apóstrofes, puntos o guiones",
   );
 
-export function obtenerLimitesFechaNacimiento(fechaActual = new Date()) {
-  const hoy = new Date(fechaActual.getFullYear(), fechaActual.getMonth(), fechaActual.getDate());
-  const fechaMinima = new Date(hoy);
-  fechaMinima.setFullYear(fechaMinima.getFullYear() - EDAD_MAXIMA_ALUMNO);
-  if (fechaMinima.getMonth() !== hoy.getMonth()) fechaMinima.setDate(0);
-
-  const formatear = (fecha: Date) =>
-    [
-      fecha.getFullYear().toString().padStart(4, "0"),
-      (fecha.getMonth() + 1).toString().padStart(2, "0"),
-      fecha.getDate().toString().padStart(2, "0"),
-    ].join("-");
-
-  return { min: formatear(fechaMinima), max: formatear(hoy) };
-}
-
 export function calcularEdad(fechaNacimiento: string, fechaActual = new Date()): number {
   const [anio, mes, dia] = fechaNacimiento.split("-").map(Number);
   const hoy = fechaActual;
@@ -421,8 +407,15 @@ export type EdicionAlumnoValores = z.infer<typeof edicionAlumnoBaseSchema>;
 type Contexto = z.RefinementCtx;
 
 function validarFechaDeNacimiento(fecha: string, ctx: Contexto): boolean {
-  const { min, max } = obtenerLimitesFechaNacimiento();
-  const mensaje = fecha > max ? "La fecha de nacimiento no puede ser futura" : fecha < min ? `La edad no puede superar los ${EDAD_MAXIMA_ALUMNO} años` : null;
+  const { min, max, maxAlumno } = obtenerLimitesFechaNacimiento();
+  const mensaje =
+    fecha > max
+      ? "La fecha de nacimiento no puede ser futura"
+      : fecha > maxAlumno
+        ? `El alumno tiene que tener al menos ${EDAD_MINIMA_ALUMNO} años`
+        : fecha < min
+          ? `La edad no puede superar los ${EDAD_MAXIMA_ALUMNO} años`
+          : null;
   if (mensaje) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["usuario", "fecha_nacimiento"], message: mensaje });
   return mensaje === null;
 }

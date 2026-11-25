@@ -5,7 +5,7 @@ import { db, siguienteId, type HorarioMock } from "@/mocks/db";
 import type { AlumnoMock, UsuarioPersonaMock } from "@/mocks/data/alumnos";
 import type { InscripcionMock } from "@/mocks/data/inscripciones";
 import { errorApi, idDeRuta, idInvalido, usuarioDeLaSesion, verificarAcceso } from "@/mocks/handlers/respuestas";
-import { edad, MAYORIA_DE_EDAD } from "@/mocks/edad";
+import { EDAD_MINIMA_ALUMNO, edad, MAYORIA_DE_EDAD } from "@/mocks/edad";
 import { errorDeActividadesParaLaEdad, errorDeEdadParaElPlan, errorDeHorarios, guardarInscripcion, planYHorariosSchema, vigentesDe } from "@/mocks/handlers/reglas-inscripcion";
 import { cambioProgramadoDe, inscripcionConDatos } from "@/mocks/handlers/serializar";
 import { situacionCuotaDe, tuvoPagoConfirmado } from "@/mocks/situacion-cuota";
@@ -243,7 +243,14 @@ function resolverTutor(tutor: TutorInput): number | null {
 }
 
 /** Las reglas de edad del back: un menor lleva tutor y no email; un mayor, email y no tutor. */
+function errorDeEdadMinima(fechaNacimiento: string | undefined) {
+  if (fechaNacimiento === undefined || edad(fechaNacimiento) >= EDAD_MINIMA_ALUMNO) return null;
+  return errorApi(400, "VALIDATION_ERROR", `El alumno tiene que tener al menos ${EDAD_MINIMA_ALUMNO} años`);
+}
+
 function errorDeEdad(fechaNacimiento: string, email: string | null | undefined, conTutor: boolean) {
+  const errorMinimo = errorDeEdadMinima(fechaNacimiento);
+  if (errorMinimo) return errorMinimo;
   if (edad(fechaNacimiento) < MAYORIA_DE_EDAD) {
     if (email) return errorApi(400, "VALIDATION_ERROR", "Un alumno menor de 18 años no lleva email: entra al sistema su tutor");
     return conTutor ? null : errorApi(400, "VALIDATION_ERROR", "Un alumno menor de 18 años necesita un tutor");
@@ -254,6 +261,8 @@ function errorDeEdad(fechaNacimiento: string, email: string | null | undefined, 
 
 // actualizar() de alumno.service.ts: las reglas se revisan con los datos que resultan del cambio.
 function errorDeEdadAlEditar(alumno: AlumnoMock, cambios: z.infer<typeof actualizarAlumnoSchema>, menor: boolean) {
+  const errorMinimo = errorDeEdadMinima(cambios.fecha_nacimiento);
+  if (errorMinimo) return errorMinimo;
   if (menor) {
     if (cambios.email) return errorApi(400, "VALIDATION_ERROR", "Un alumno menor de 18 años no lleva email: entra al sistema su tutor");
     const conTutor = cambios.tutor !== undefined || alumno.id_usuario_responsable !== null;

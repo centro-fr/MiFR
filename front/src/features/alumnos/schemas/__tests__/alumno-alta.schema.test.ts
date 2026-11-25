@@ -33,6 +33,17 @@ describe("Esquema Zod alumnoFormSchema (US-05 y US-06)", () => {
     expect(resultado.success).toBe(true);
   });
 
+  it("exige que el alumno tenga al menos 5 años", () => {
+    const erroresDeFecha = (fecha_nacimiento: string) =>
+      alumnoFormSchema
+        .safeParse({ fecha_nacimiento })
+        .error?.issues.filter((issue) => issue.path[0] === "fecha_nacimiento")
+        .map((issue) => issue.message);
+
+    expect(erroresDeFecha("2021-10-11")).toEqual(["El alumno tiene que tener al menos 5 años"]);
+    expect(erroresDeFecha("2021-10-10")).toEqual([]);
+  });
+
   it("falla si no proporciona DNI", () => {
     const sinDni = {
       nombre: "Martina",

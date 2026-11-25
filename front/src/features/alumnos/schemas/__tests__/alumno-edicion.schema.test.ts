@@ -73,6 +73,21 @@ describe("crearEdicionAlumnoSchema", () => {
     expect(schema().safeParse(datosAlumno(fechaAnteriorAlLimite)).success).toBe(false);
   });
 
+  it("rechaza una fecha de nacimiento con la que el alumno tendría menos de 5 años", () => {
+    const { maxAlumno } = obtenerLimitesFechaNacimiento();
+    const unAnioDespues = `${Number(maxAlumno.slice(0, 4)) + 1}${maxAlumno.slice(4)}`;
+
+    const resultado = schema(true).safeParse(datosAlumno(unAnioDespues));
+
+    expect(resultado.success).toBe(false);
+    expect(resultado.error?.issues.map((issue) => issue.message)).toContain(
+      "El alumno tiene que tener al menos 5 años",
+    );
+    const cumpleCincoHoy = datosAlumno(maxAlumno);
+    cumpleCincoHoy.usuario.email = "";
+    expect(schema(true).safeParse(cumpleCincoHoy).success).toBe(true);
+  });
+
   it("calcula la mayoría de edad respetando si el cumpleaños ya ocurrió", () => {
     const fechaActual = new Date(2026, 5, 15);
 
@@ -85,6 +100,7 @@ describe("crearEdicionAlumnoSchema", () => {
     expect(obtenerLimitesFechaNacimiento(new Date(2024, 1, 29))).toEqual({
       min: "1904-02-29",
       max: "2024-02-29",
+      maxAlumno: "2019-02-28",
     });
   });
 
