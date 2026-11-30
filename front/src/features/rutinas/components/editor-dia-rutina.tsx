@@ -58,7 +58,7 @@ function OpcionDeEjercicio({ ejercicio, onElegir }: PropsOpcion) {
       onClick={onElegir}
       className="flex w-full items-center gap-3 rounded-xl p-2.5 text-left transition-colors hover:bg-slate-50 dark:hover:bg-slate-700/50 cursor-pointer"
     >
-      <MiniaturaEjercicio nombre={ejercicio.nombre} gifUrl={ejercicio.gif_url} className="size-12" />
+      <MiniaturaEjercicio nombre={ejercicio.nombre} gifUrl={ejercicio.gif_url} className="size-20" />
       <span className="min-w-0 flex-1">
         <span className="flex flex-wrap items-center gap-x-2 text-sm font-bold text-slate-900 dark:text-white">
           {ejercicio.nombre}
@@ -202,7 +202,7 @@ const CAMPO_EJERCICIO =
   "h-10 rounded-lg border-slate-200 bg-white text-sm font-normal shadow-2xs dark:border-slate-700 dark:bg-slate-900";
 const ETIQUETA_EJERCICIO = "grid gap-1 text-xs font-semibold text-slate-500 dark:text-slate-400";
 
-// En el celular el nombre va arriba y los tres datos abajo: en una sola fila no entraban sin cortar el nombre.
+// El GIF va arriba a todo el ancho, como una tarjeta: en miniatura no se llegaba a ver el movimiento.
 function FilaEjercicio({ formulario, indiceDia, indice, catalogo, onQuitar }: PropsFilaEjercicio) {
   const ruta = `dias.${indiceDia}.ejercicios.${indice}` as const;
   const nombre = formulario.watch(`${ruta}.nombre`);
@@ -213,52 +213,72 @@ function FilaEjercicio({ formulario, indiceDia, indice, catalogo, onQuitar }: Pr
     .filter((mensaje): mensaje is string => Boolean(mensaje));
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-2.5 shadow-2xs sm:p-3 dark:border-slate-700/80 dark:bg-slate-800">
-      <div className="flex items-center gap-3">
-        <MiniaturaEjercicio nombre={nombre || "Ejercicio"} gifUrl={gifUrl} className="size-11" />
-        <Input
-          aria-label="Nombre del ejercicio"
-          {...formulario.register(`${ruta}.nombre`)}
-          className={`${CAMPO_EJERCICIO} min-w-0 flex-1 font-bold`}
+    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xs dark:border-slate-700/80 dark:bg-slate-800">
+      {gifUrl && (
+        <MiniaturaEjercicio
+          nombre={nombre || "Ejercicio"}
+          gifUrl={gifUrl}
+          className="block h-56 w-full rounded-none border-0 border-b sm:h-64"
         />
-        <button
-          type="button"
-          onClick={onQuitar}
-          className="flex size-11 shrink-0 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600 sm:size-9 dark:hover:bg-slate-700 dark:hover:text-slate-300 cursor-pointer"
-          aria-label="Quitar ejercicio"
-        >
-          <X aria-hidden="true" className="size-4" />
-        </button>
-      </div>
-
-      <div className="mt-2 grid grid-cols-[4.5rem_5rem_minmax(0,1fr)] gap-2 sm:pl-14">
-        <label className={ETIQUETA_EJERCICIO}>
-          Series
-          <Input
-            inputMode="numeric"
-            {...registroFiltrado(formulario.register(`${ruta}.series`), (valor) => soloDigitos(valor, 2))}
-            className={`${CAMPO_EJERCICIO} px-2 text-center`}
-          />
-        </label>
-        <label className={ETIQUETA_EJERCICIO}>
-          Reps
-          <Input
-            inputMode="numeric"
-            {...registroFiltrado(formulario.register(`${ruta}.repeticiones`), soloRepeticiones)}
-            className={`${CAMPO_EJERCICIO} px-2 text-center`}
-          />
-        </label>
-        <label className={ETIQUETA_EJERCICIO}>
-          Peso o nota
-          <Input placeholder="Ej: 10 kg" {...formulario.register(`${ruta}.notas`)} className={`${CAMPO_EJERCICIO} px-2.5`} />
-        </label>
-      </div>
-
-      {mensajes.length > 0 && (
-        <p role="alert" className="mt-1.5 text-xs font-semibold text-rose-600 sm:pl-14">
-          {mensajes.join(" ")}
-        </p>
       )}
+      <div className="p-2.5 sm:p-3">
+        <div className="flex items-center gap-2">
+          <Input
+            aria-label="Nombre del ejercicio"
+            {...formulario.register(`${ruta}.nombre`)}
+            className={`${CAMPO_EJERCICIO} min-w-0 flex-1 font-bold`}
+          />
+          <button
+            type="button"
+            onClick={onQuitar}
+            className="flex size-11 shrink-0 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600 sm:size-9 dark:hover:bg-slate-700 dark:hover:text-slate-300 cursor-pointer"
+            aria-label="Quitar ejercicio"
+          >
+            <X aria-hidden="true" className="size-4" />
+          </button>
+        </div>
+
+        <DatosDelEjercicio formulario={formulario} ruta={ruta} />
+
+        {mensajes.length > 0 && (
+          <p role="alert" className="mt-1.5 text-xs font-semibold text-rose-600">
+            {mensajes.join(" ")}
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function DatosDelEjercicio({
+  formulario,
+  ruta,
+}: {
+  formulario: UseFormReturn<RutinaFormValues>;
+  ruta: `dias.${number}.ejercicios.${number}`;
+}) {
+  return (
+    <div className="mt-2 grid grid-cols-[4.5rem_5rem_minmax(0,1fr)] gap-2">
+      <label className={ETIQUETA_EJERCICIO}>
+        Series
+        <Input
+          inputMode="numeric"
+          {...registroFiltrado(formulario.register(`${ruta}.series`), (valor) => soloDigitos(valor, 2))}
+          className={`${CAMPO_EJERCICIO} px-2 text-center`}
+        />
+      </label>
+      <label className={ETIQUETA_EJERCICIO}>
+        Reps
+        <Input
+          inputMode="numeric"
+          {...registroFiltrado(formulario.register(`${ruta}.repeticiones`), soloRepeticiones)}
+          className={`${CAMPO_EJERCICIO} px-2 text-center`}
+        />
+      </label>
+      <label className={ETIQUETA_EJERCICIO}>
+        Peso o nota
+        <Input placeholder="Ej: 10 kg" {...formulario.register(`${ruta}.notas`)} className={`${CAMPO_EJERCICIO} px-2.5`} />
+      </label>
     </div>
   );
 }
@@ -308,7 +328,7 @@ export function EditorDiaRutina({ formulario, indiceDia, puedeQuitar, onQuitar, 
 
       {mensajeDelDia && <p className="px-1 text-xs font-semibold text-rose-600">{mensajeDelDia}</p>}
 
-      <div className="space-y-2">
+      <div className="space-y-3">
         {ejercicios.fields.map((campo, indice) => (
           <FilaEjercicio
             key={campo.id}

@@ -23,7 +23,7 @@ export function ContenidoDeLaRutina({ dias }: { dias: DiaDeRutina[] }) {
                 <li key={`${ejercicio.nombre}-${indice}`} className="flex items-center justify-between gap-3 py-2.5">
                   <div className="flex items-center gap-3 min-w-0">
                     {gifUrl && (
-                      <MiniaturaEjercicio nombre={ejercicio.nombre} gifUrl={gifUrl} className="size-11" />
+                      <MiniaturaEjercicio nombre={ejercicio.nombre} gifUrl={gifUrl} className="size-20" />
                     )}
                     <div className="min-w-0">
                       <p className="font-semibold text-slate-900 dark:text-white">{ejercicio.nombre}</p>

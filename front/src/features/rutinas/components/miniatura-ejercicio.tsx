@@ -33,7 +33,8 @@ export function MiniaturaEjercicio({ nombre, gifUrl, className }: { nombre: stri
       alt={nombre}
       loading="lazy"
       className={cn(
-        "shrink-0 rounded-lg border border-slate-200 bg-slate-100 object-cover dark:border-slate-700 dark:bg-slate-700",
+        // Fondo blanco también en modo oscuro y sin recortar: los GIFs del catálogo vienen sobre blanco.
+        "shrink-0 rounded-lg border border-slate-200 bg-white object-contain dark:border-slate-700 dark:bg-white",
         className,
       )}
       onError={(e) => {

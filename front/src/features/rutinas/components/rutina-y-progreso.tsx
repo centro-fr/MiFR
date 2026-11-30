@@ -281,9 +281,9 @@ export function RutinaYProgreso({ idAlumno, nombreAlumno, admiteCargas }: PropsR
                                 >
                                   <div className="flex items-center gap-3 min-w-0">
                                     {gifUrl ? (
-                                      <MiniaturaEjercicio nombre={ej.nombre} gifUrl={gifUrl} className="size-10" />
+                                      <MiniaturaEjercicio nombre={ej.nombre} gifUrl={gifUrl} className="size-20" />
                                     ) : (
-                                      <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+                                      <span className="flex size-20 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">
                                         <Dumbbell className="size-4" />
                                       </span>
                                     )}
