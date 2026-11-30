@@ -1,0 +1,24 @@
+@startuml maquina_estado_alumno
+!include ../estilo_ea.iuml
+hide empty description
+title Máquina de estado: ALUMNO
+
+[*] --> Inactivo : / preinscribir()
+Inactivo --> Inactivo : / actualizar()
+Inactivo --> Activo : [1er pago confirmado] / activar()
+Inactivo --> Baja : / darDeBaja()
+Activo --> Activo : / actualizar()
+Activo --> Baja : / darDeBaja()
+Baja --> Baja : / actualizar()
+Baja --> Activo : [tuvoPagoConfirmado] / reactivarAlumno()
+Baja --> Inactivo : [!tuvoPagoConfirmado] / reactivarAlumno()
+Baja --> [*]
+
+legend bottom left
+  <b>Activo:</b> activar() sobre un alumno ACTIVO no hace nada,
+  para no reabrir la cuenta que la propietaria desactivó.
+  <b>Baja:</b> darDeBaja() también se dispara cuando sacarDelHorario()
+  deja al alumno sin ninguna inscripción vigente.
+endlegend
+
+@enduml

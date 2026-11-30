@@ -1,0 +1,20 @@
+@startuml maquina_estado_cobro
+!include ../estilo_ea.iuml
+hide empty description
+title Máquina de estado: COBRO (PAGO)
+
+[*] --> Pendiente : / informarTransferencia()
+[*] --> Confirmado : / registrarCobroEfectivo()\n/ registrarTransferenciaRecibida()
+Pendiente --> Rechazado : / rechazarTransferencia()
+Pendiente --> Confirmado : / aprobarTransferencia()
+Confirmado --> Rendido : [formaPago == efectivo && cobraProfesora]\n/ rendirCobro()
+Confirmado --> [*] : [formaPago == transferencia || cobraPropietaria]
+Rechazado --> [*]
+Rendido --> [*]
+
+note bottom of Rendido
+  En la base es un pago CONFIRMADO con rendido = true.
+  El efectivo que cobra la propietaria nace rendido.
+end note
+
+@enduml

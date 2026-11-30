@@ -1,0 +1,14 @@
+@startuml maquina_estado_clase
+!include ../estilo_ea.iuml
+hide empty description
+title Máquina de estado: CLASE
+
+[*] --> Programada : / materializarDelDia()\n/ materializar()
+Programada --> Programada : / marcarAsistencia()\n/ registrarSuplencia()
+Programada --> Dictada : / cerrarManualmente()\n/ procesarCierresAutomaticos()
+Programada --> Cancelada : [sin asistencias marcadas]\n/ cancelarClase()
+Dictada --> Dictada : [esPropietaria] / marcarAsistencia()\n/ registrarSuplencia()
+Dictada --> [*]
+Cancelada --> [*]
+
+@enduml

@@ -1,0 +1,63 @@
+' Estilo común que imita el aspecto por defecto de Enterprise Architect,
+' para que los diagramas PUML se vean igual que los del modelo EA en el documento.
+
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam defaultFontColor #000000
+skinparam backgroundColor #FFFFFF
+skinparam ArrowColor #000000
+skinparam ArrowThickness 1
+skinparam ArrowFontSize 10
+skinparam ArrowFontColor #000000
+skinparam TitleFontSize 14
+skinparam TitleFontStyle bold
+skinparam padding 2
+skinparam nodesep 45
+skinparam ranksep 55
+
+skinparam class {
+  BackgroundColor #FFFFCC
+  BorderColor #990033
+  BorderThickness 1
+  HeaderBackgroundColor #FFFFCC
+  FontStyle bold
+  FontSize 11
+  AttributeFontSize 10
+  StereotypeFontSize 10
+  StereotypeFontStyle italic
+}
+
+skinparam package {
+  BackgroundColor #FFFFFF
+  BorderColor #990033
+  FontStyle bold
+  FontSize 12
+}
+
+skinparam state {
+  BackgroundColor #FFFFCC
+  BorderColor #990033
+  BorderThickness 1
+  FontStyle bold
+  FontSize 11
+  StartColor #000000
+  EndColor #000000
+}
+
+skinparam note {
+  BackgroundColor #FFFFE0
+  BorderColor #999999
+  FontSize 10
+}
+
+skinparam stereotypeCBackgroundColor #FFFFCC
+skinparam classAttributeIconSize 0
+hide circle
+hide empty members
+
+skinparam legend {
+  BackgroundColor #FFFFE0
+  BorderColor #999999
+  FontSize 10
+}

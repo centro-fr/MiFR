@@ -1,0 +1,31 @@
+@startuml maquina_estado_inscripcion
+!include ../estilo_ea.iuml
+hide empty description
+title Máquina de estado: INSCRIPCIÓN
+
+state "EnVigencia (Activa)" as Activa {
+  state "AlDía" as AlDia
+  [*] --> AlDia
+  AlDia -down-> EnGracia : when(vence la cuota)\n[tipoPlan == MENSUAL\n&& diasGracia > 0]
+  EnGracia -down-> Vencida : when(terminan los\ndías de gracia)
+  AlDia -down-> Vencida : when(vence la cuota)\n[tipoPlan == CLASE_SUELTA\n|| diasGracia == 0]
+  EnGracia -up-> AlDia : pagoConfirmado
+  Vencida -up-> AlDia : pagoConfirmado
+}
+
+[*] -down-> Preinscripta : / preinscribir()\n[!tuvoPagoConfirmado]\n/ reactivarAlumno()
+[*] -down-> Activa : [tuvoPagoConfirmado]\n/ reactivarAlumno()
+Preinscripta -down-> Activa : [1er pago confirmado]\n/ activar()
+Preinscripta -down-> Baja : / darDeBajaAlumno()\n/ cambiarPlan()\n/ sacarDelHorario()\n[sin horarios]
+Activa -down-> Baja : / darDeBajaAlumno()\n/ cambiarPlan()\n/ sacarDelHorario() [sin horarios]\n[fin de la gracia]\n/ aplicarCambioProgramado()
+Baja -down-> [*]
+
+legend bottom left
+  <b>EnVigencia:</b> los subestados no se guardan. CalculadorHabilitacion
+  los deriva de la última cuota paga al consultarlos (AL_DIA, POR_VENCER,
+  VENCIDA). En la base la inscripción solo guarda ACTIVA.
+  <b>Baja:</b> cambiarPlan() da de baja esta inscripción con motivo
+  CAMBIO_PLAN y crea otra en el mismo estado (PREINSCRIPTA o ACTIVA).
+endlegend
+
+@enduml

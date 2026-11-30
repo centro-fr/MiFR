@@ -1,0 +1,323 @@
+@startuml diagrama_clases_MiFR
+!include estilo_ea.iuml
+skinparam nodesep 18
+skinparam ranksep 50
+skinparam linetype ortho
+skinparam class {
+  FontSize 10
+  AttributeFontSize 9
+}
+skinparam ArrowFontSize 9
+
+title Diagrama de clases del dominio – MiFR
+
+' Pensado para una hoja A4 vertical: se omiten los identificadores sustitutos y las
+' enumeraciones (sus valores están en der.puml). Los métodos de Alumno, Inscripcion,
+' Pago, Clase y Liquidacion son los eventos de sus máquinas de estado.
+' Las referencias a otras clases no van como atributo: son la flecha navegable, con el
+' nombre del rol en minúscula. En una composición, el todo navega hacia sus partes.
+
+class Usuario {
+  - email: String [0..1]
+  - nombre: String
+  - apellido: String
+  - dni: String [0..1]
+  - telefono: String [0..1]
+  - fechaNacimiento: Date
+  - direccion: String [0..1]
+  - estado: EstadoUsuario
+  + activar()
+  + desactivar()
+}
+
+class Rol {
+  - codigo: CodigoRol
+  - nombre: String
+}
+
+class Permiso {
+  - codigo: String
+  - modulo: String
+}
+
+class SuscripcionPush {
+  - endpoint: String
+  - fechaAlta: DateTime
+}
+
+class Notificacion {
+  - tipo: TipoNotificacion
+  - mensaje: String
+  - fechaGeneracion: DateTime
+  - leida: boolean
+  + marcarLeida()
+}
+
+class Alumno {
+  - contEmergNombre: String
+  - contEmergTelefono: String
+  - aptoMedico: boolean
+  - estado: EstadoAlumno
+  - fechaAlta: DateTime
+  - fechaBaja: DateTime [0..1]
+  + preinscribir()
+  + actualizar()
+  + activar()
+  + darDeBaja()
+  + reactivarAlumno()
+}
+
+' El relleno invisible ensancha la caja: le llegan muchas flechas y así no entran todas por el mismo punto.
+class "<color:#FFFFCC>__________________</color>Profesora<color:#FFFFCC>__________________</color>" as Profesora {
+  - especialidad: String [0..1]
+  - fechaAlta: Date
+  - fechaBaja: Date [0..1]
+  + crear()
+  + actualizar()
+  + darDeBaja()
+}
+
+class Actividad {
+  - codigo: String
+  - nombre: String
+  - modalidad: ModalidadActividad
+  - cupoMaximo: int [0..1]
+  - requiereMedidas: boolean
+  - soloMenores: boolean
+}
+
+class Horario {
+  - diaSemana: int
+  - horaInicio: Time
+  - horaFin: Time
+  - cupoMaximo: int [0..1]
+  - fechaBaja: Date [0..1]
+}
+
+class Plan {
+  - tipo: TipoPlan
+  - nombre: String
+  - clasesPorSemana: int [0..1]
+  - diasGracia: int
+  - profesoraUnica: boolean
+  - soloMenores: boolean
+}
+
+class PlanPrecio {
+  - precio: Decimal
+  - vigenciaDesde: Date
+  - vigenciaHasta: Date [0..1]
+}
+
+class Promocion {
+  - nombre: String
+  - tipoDescuento: TipoDescuento
+  - valor: Decimal
+  - fechaDesde: Date
+  - fechaHasta: Date
+}
+
+class Inscripcion {
+  - sinCargo: boolean
+  - fechaInicio: Date
+  - estado: EstadoInscripcion
+  - motivoBaja: MotivoBaja [0..1]
+  - fechaBaja: DateTime [0..1]
+  + preinscribir()
+  + activar()
+  + reactivarAlumno()
+  + cambiarPlan()
+  + programarCambioPlan()
+  + aplicarCambioProgramado()
+  + sacarDelHorario()
+  + darDeBajaAlumno()
+  + habilitacion(): EstadoHabilitacion
+}
+
+class InscripcionHorario {
+  - fechaDesde: Date
+  - fechaHasta: Date [0..1]
+}
+
+class CambioPlanProgramado {
+  - fechaAplicacion: Date
+}
+
+class SeguimientoInactividad {
+  - estado: EstadoSeguimiento
+  - fechaRegistro: DateTime
+}
+
+class Clase {
+  - fechaClase: Date
+  - estado: EstadoClase
+  - fechaCierreAsist: DateTime [0..1]
+  + materializarDelDia()
+  + marcarAsistencia()
+  + registrarSuplencia()
+  + cerrarManualmente()
+  + procesarCierresAutomaticos()
+  + cancelarClase()
+}
+
+class Asistencia {
+  - asistio: boolean
+  - fechaRegistro: DateTime
+}
+
+class Suplencia {
+  - motivo: String [0..1]
+  - fechaRegistro: DateTime
+}
+
+class Cuota {
+  - numeroCuota: int
+  - fechaVencimiento: Date
+  - monto: Decimal
+}
+
+class Pago {
+  - formaPago: FormaPago
+  - estado: EstadoPago
+  - monto: Decimal
+  - fechaPago: DateTime
+  - rendido: boolean
+  - motivoRechazo: String [0..1]
+  + informarTransferencia()
+  + registrarCobroEfectivo()
+  + registrarTransferenciaRecibida()
+  + aprobarTransferencia()
+  + rechazarTransferencia()
+  + rendirCobro()
+}
+
+class TarifaHonorario {
+  - concepto: ConceptoTarifa
+  - tipoValor: TipoValorHonorario
+  - valor: Decimal
+  - vigenciaDesde: Date
+}
+
+class Liquidacion {
+  - periodoDesde: Date
+  - periodoHasta: Date
+  - montoTotal: Decimal
+  - estado: EstadoLiquidacion
+  + generar()
+  + cerrar()
+  + cerrarMes()
+  + pagar()
+}
+
+class LiquidacionDetalle {
+  - concepto: ConceptoDetalle
+  - monto: Decimal
+}
+
+class Rutina {
+  - nombre: String
+  - fechaDesde: Date
+  - contenido: Json
+  - activa: boolean
+}
+
+class RegistroProgreso {
+  - fecha: Date
+  - observaciones: String [0..1]
+}
+
+class MedidaCorporal {
+  - valor: Decimal
+}
+
+class TipoMedida {
+  - codigo: String
+  - unidad: String
+}
+
+class Insignia {
+  - codigo: String
+  - nombre: String
+  - tipo: TipoInsignia
+  - valorUmbral: int
+}
+
+class AlumnoInsignia {
+  - periodo: String
+  - fechaObtencion: DateTime
+}
+
+' --- Usuarios y personas ---
+Rol "1..*" <-- "*" Usuario : roles
+Permiso "*" <-- "*" Rol : permisos
+Usuario "1" *--> "*" SuscripcionPush : suscripciones
+Usuario "1" <-- "*" Notificacion : usuario
+Usuario "1" <-- "0..1" Alumno : usuario
+Usuario "0..1" <-- "*" Alumno : responsable
+Usuario "1" <-- "0..1" Profesora : usuario
+
+' --- Servicio de entrenamiento ---
+Actividad "1" <-- "*" Horario : actividad
+Profesora "1" <-- "*" Horario : profesora
+Plan "1" *--> "1..*" PlanPrecio : precios
+Actividad "0..1" <-- "*" Plan : actividadExclusiva
+Plan "*" <-- "*" Promocion : planes
+
+' --- Inscripciones y clases ---
+Alumno "1" <-- "*" Inscripcion : alumno
+Plan "1" <-- "*" Inscripcion : plan
+PlanPrecio "1" <-- "*" Inscripcion : planPrecio
+Promocion "0..1" <-- "*" Inscripcion : promocion
+Profesora "1" <-- "*" Inscripcion : profesora
+Inscripcion "1" *--> "1..*" InscripcionHorario : horarios
+Horario "1" <-- "*" InscripcionHorario : horario
+Inscripcion "1" <-- "0..1" CambioPlanProgramado : inscripcion
+Plan "1" <-- "*" CambioPlanProgramado : plan
+Profesora "1" <-- "*" CambioPlanProgramado : profesora
+Horario "1..*" <-- "*" CambioPlanProgramado : horarios
+Inscripcion "1" <-- "0..1" SeguimientoInactividad : inscripcion
+Horario "1" <-- "*" Clase : horario
+Profesora "1" <-- "*" Clase : profesoraDictante
+Clase "1" *--> "*" Asistencia : asistencias
+Inscripcion "1" <-- "*" Asistencia : inscripcion
+Clase "1" *--> "0..1" Suplencia : suplencia
+Profesora "1" <-- "*" Suplencia : profesoraAusente
+
+' --- Cuotas y pagos ---
+Inscripcion "1" *--> "*" Cuota : cuotas
+Cuota "1" <-- "*" Pago : cuota
+Profesora "0..1" <-- "*" Pago : profesoraCobra
+Cuota "0..1" <-- "*" Notificacion : cuota
+
+' --- Honorarios ---
+Profesora "1" <-- "*" TarifaHonorario : profesora
+Plan "0..1" <-- "*" TarifaHonorario : plan
+Profesora "1" <-- "*" Liquidacion : profesora
+Liquidacion "1" *--> "*" LiquidacionDetalle : detalles
+TarifaHonorario "1" <-- "*" LiquidacionDetalle : tarifa
+Clase "0..1" <-- "*" LiquidacionDetalle : clase
+Inscripcion "0..1" <-- "*" LiquidacionDetalle : inscripcion
+
+' --- Rutinas, progreso e insignias ---
+Alumno "1" <-- "*" Rutina : alumno
+Profesora "1" <-- "*" Rutina : profesora
+Alumno "1" <-- "*" RegistroProgreso : alumno
+Profesora "1" <-- "*" RegistroProgreso : profesora
+RegistroProgreso "1" *--> "*" MedidaCorporal : medidas
+TipoMedida "1" <-- "*" MedidaCorporal : tipoMedida
+Alumno "1" *--> "*" AlumnoInsignia : insignias
+Insignia "1" <-- "*" AlumnoInsignia : insignia
+
+' --- Ubicación para A4 vertical: estos bloques se apilan al pie en lugar de ensanchar el diagrama ---
+Pago -[hidden]- Rutina
+Pago -[hidden]- RegistroProgreso
+Asistencia -[hidden]- AlumnoInsignia
+Suplencia -[hidden]- TarifaHonorario
+Suplencia -[hidden]- Liquidacion
+Rutina -[hidden]- AlumnoInsignia
+Pago -[hidden]- Notificacion
+' Profesora baja una fila para que sus flechas lleguen por abajo y por el costado, no todas juntas.
+Alumno -[hidden]- Profesora
+Plan -[hidden]- Profesora
+
+@enduml

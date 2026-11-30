@@ -1,0 +1,18 @@
+@startuml maquina_estado_liquidacion
+!include ../estilo_ea.iuml
+hide empty description
+title Máquina de estado: LIQUIDACIÓN
+
+[*] --> Borrador : / generar()
+Borrador --> Borrador : / generar()
+Borrador --> Cerrada : / cerrar()\n/ cerrarMes()
+Cerrada --> Pagada : / pagar()
+Pagada --> [*]
+
+note bottom of Borrador
+  Volver a generar el período recalcula solo
+  las liquidaciones en BORRADOR: las CERRADA
+  y PAGADA no se tocan.
+end note
+
+@enduml
