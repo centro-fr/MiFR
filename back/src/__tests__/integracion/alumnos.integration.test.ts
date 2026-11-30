@@ -1,5 +1,5 @@
 import request from "supertest";
-import { afterAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cargarDatosDemo, EMAIL_MULTIROL_DEMO } from "../../shared/db/datos-demo.js";
 import { reiniciarBase } from "./base-de-prueba.js";
 import { crearEntornoDeIntegracion } from "./entorno.js";
@@ -657,5 +657,85 @@ describe("PI-94: el historial de asistencia de la ficha (US-10)", () => {
     expect(inexistenteParaLucia.status).toBe(403);
     expect(inexistente.status).toBe(404);
     expect(deLaAlumna.status).toBe(403);
+  });
+});
+
+// Con el reloj fijo el 25/11/2026 (mediodía en Argentina), quien nació el 25/11/2021 cumple 5 hoy.
+describe("PI-102: la edad mínima de 5 años del alumno", () => {
+  const CUMPLE_CINCO_HOY = "2021-11-25";
+  const CUMPLE_CINCO_MANIANA = "2021-11-26";
+  const MENSAJE = "El alumno tiene que tener al menos 5 años";
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-11-25T15:00:00Z"));
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  async function contarFilasConInscripciones() {
+    return { ...(await contarFilas()), inscripciones: await prisma.inscripciones.count() };
+  }
+
+  async function horarioDeLucia(): Promise<number> {
+    const horario = await prisma.horarios.findFirstOrThrow({
+      where: { id_profesora: datosDemo.idProfesora.get(LUCIA) },
+    });
+    return horario.id_horario;
+  }
+
+  function preinscribir(alumno: object, idHorario: number) {
+    return comoMarina("post", "/preinscripciones").send({
+      alumno,
+      inscripcion: {
+        id_plan: datosDemo.idPlan.get("Básico"),
+        id_profesora: datosDemo.idProfesora.get(LUCIA),
+        ids_horarios: [idHorario],
+      },
+    });
+  }
+
+  it("el alta rechaza con 400 a quien cumple 5 mañana, sin guardar nada, y acepta a quien los cumple hoy", async () => {
+    const antes = await contarFilas();
+
+    const chico = await comoMarina("post", "/alumnos").send({
+      ...TOMAS,
+      fecha_nacimiento: CUMPLE_CINCO_MANIANA,
+    });
+    const despuesDelRechazo = await contarFilas();
+    const justo = await comoMarina("post", "/alumnos").send({ ...TOMAS, fecha_nacimiento: CUMPLE_CINCO_HOY });
+
+    expect(chico.status).toBe(400);
+    expect(chico.body.error).toEqual({ code: "VALIDATION_ERROR", message: MENSAJE });
+    expect(despuesDelRechazo).toEqual(antes);
+    expect(justo.status).toBe(201);
+    const usuario = await prisma.usuarios.findUniqueOrThrow({ where: { id_usuario: justo.body.id_usuario } });
+    expect(usuario.fecha_nacimiento.toISOString().slice(0, 10)).toBe(CUMPLE_CINCO_HOY);
+  });
+
+  it("la pre-inscripción rechaza con 400 a un alumno de menos de 5 años sin crear el alumno ni la inscripción", async () => {
+    const idHorario = await horarioDeLucia();
+    const antes = await contarFilasConInscripciones();
+
+    const respuesta = await preinscribir({ ...TOMAS, fecha_nacimiento: CUMPLE_CINCO_MANIANA }, idHorario);
+
+    expect(respuesta.status).toBe(400);
+    expect(respuesta.body.error).toEqual({ code: "VALIDATION_ERROR", message: MENSAJE });
+    expect(await contarFilasConInscripciones()).toEqual(antes);
+  });
+
+  it("la modificación rechaza una fecha de nacimiento con menos de 5 años y deja la que tenía", async () => {
+    const { body } = await comoMarina("post", "/alumnos").send(TOMAS);
+
+    const respuesta = await comoMarina("patch", `/alumnos/${body.id_alumno}`).send({
+      fecha_nacimiento: CUMPLE_CINCO_MANIANA,
+    });
+
+    expect(respuesta.status).toBe(400);
+    expect(respuesta.body.error).toEqual({ code: "VALIDATION_ERROR", message: MENSAJE });
+    const usuario = await prisma.usuarios.findUniqueOrThrow({ where: { id_usuario: body.id_usuario } });
+    expect(usuario.fecha_nacimiento.toISOString().slice(0, 10)).toBe(MENOR);
   });
 });

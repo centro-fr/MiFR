@@ -185,11 +185,11 @@ Cada US del sprint en curso tiene que quedar cubierta por al menos dos casos de 
 | US-02 | Definición de permisos por rol                            |   1    | PI-01 a PI-03, PI-05, PI-07 a PI-10, PI-14, PI-28, PI-29      | Sí, salvo PI-10 (Manual)                                                               |
 | US-03 | Alta y administración de actividades y cupos              |   1    | PI-03, PI-04, PI-06, PI-37                                    | Sí                                                                                     |
 | US-04 | Asignación de profesoras y horarios a actividades         |   1    | PI-03, PI-04, PI-05, PI-06, PI-24, PI-27, PI-38, PI-46, PI-99 | Sí                                                                                     |
-| US-05 | Pre-inscripción de alumno nuevo                           |   2    | PI-15, PI-16, PI-20, PI-27, PI-30, PI-31, PI-37 a PI-39, PI-53, PI-64, PI-101 | Sí, alumno, inscripción, horarios, cupos, peso y talla, reserva que vence y el alta en un solo pedido |
+| US-05 | Pre-inscripción de alumno nuevo                           |   2    | PI-15, PI-16, PI-20, PI-27, PI-30, PI-31, PI-37 a PI-39, PI-53, PI-64, PI-101, PI-102 | Sí, alumno, inscripción, horarios, cupos, peso y talla, reserva que vence, el alta en un solo pedido y la edad mínima de 5 años |
 | US-06 | Asociación de tutor a alumno menor de edad                |   2    | PI-16, PI-17, PI-19, PI-31                                    | Sí                                                                                     |
 | US-07 | Alta definitiva al confirmarse el primer pago             |   2    | PI-19, PI-21, PI-34, PI-35, PI-38, PI-42 a PI-44             | Sí                                                                                     |
 | US-08 | Baja lógica de alumno                                     |   2    | PI-18, PI-19, PI-22, PI-41, PI-44, PI-45, PI-99               | Sí                                                                                     |
-| US-09 | Modificación de datos de alumno                           |   2    | PI-17, PI-23, PI-25, PI-97                                    | Sí, cambio de plan y horarios (las cuotas corresponden al Sprint 3)                    |
+| US-09 | Modificación de datos de alumno                           |   2    | PI-17, PI-23, PI-25, PI-97, PI-102                            | Sí, cambio de plan y horarios y la edad mínima al cambiar la fecha de nacimiento (las cuotas corresponden al Sprint 3) |
 | US-10 | Consulta y búsqueda de alumnos                            |   2    | PI-18, PI-20, PI-25, PI-26, PI-30, PI-32, PI-36, PI-45, PI-51, PI-52, PI-94, PI-95 | Sí                                                                              |
 | US-11 | Alta y edición de planes vigentes                         |   2    | PI-06, PI-11, PI-12, PI-14, PI-101                            | Sí, también la marca de plan solo para menores                                         |
 | US-12 | Actualización de precios con fecha de vigencia            |   2    | PI-11, PI-13, PI-40                                           | Sí                                                                                     |
@@ -319,6 +319,7 @@ Cada caso describe un recorrido por el sistema. Indica las US que involucra, la 
 | PI-99         | La baja programada de un horario con alumnos                         | US-04, US-08        | Servicios          | Demostración, reloj fijo, primer pago en efectivo, `AplicadorProgramados` | Sí  |
 | PI-100        | Los datos de la presentación recorridos por la API real              | Transversal         | Servicios          | Base reiniciada, `cargarPresentacion`, procesos reales     | Sí           |
 | PI-101        | Los planes y las actividades para menores no admiten a un mayor      | US-05, US-11, US-14 | Servicios          | Demostración, `crearAlumno` con fecha de nacimiento        | Sí           |
+| PI-102        | Un alumno tiene que tener al menos 5 años                            | US-05, US-09        | Servicios          | Demostración, reloj fijo el 25/11/2026                     | Sí           |
 
 PI-07 a PI-09 cubren riesgos de control de acceso que los tests unitarios no ven, porque con mocks los permisos nunca salen de la base. PI-10 reúne los pasos de PI-01 y PI-02 que ocurren en el navegador. PI-11 a PI-27 son del Sprint 2: planes y precios (PI-11 a PI-14), alumnos (PI-15 a PI-19 y PI-25, PI-26) e inscripciones (PI-20 a PI-24 y PI-27). PI-28 a PI-32 salen de la auditoría de seguridad del backend (10/10/2026): cada uno prueba contra la base uno de los arreglos que resume `back/.claude/rules/seguridad.md`. PI-33 en adelante son de cuotas y pagos (Sprint 3); mientras el subsistema no esté montado en la API, se prueban sobre los componentes reales y la base, sin HTTP. PI-47 a PI-50 son de clases y asistencia (Sprint 3). PI-51 y PI-52 completan US-10 con el estado de cuota y el historial de pagos. PI-53 y PI-54 son de los parámetros del sistema que edita la propietaria y de los datos bancarios para transferir. PI-55 y PI-56 cierran los puntos abiertos de asistencia (12/10/2026). PI-64 es la pre-inscripción en un solo pedido (18/10/2026); se numera después de PI-57 a PI-63, que ya usa la trazabilidad. PI-78 a PI-82 son de las liquidaciones y las tarifas de honorarios (24/10/2026). PI-86 es el cierre mensual automático de los honorarios (04/11/2026). PI-87 es el movimiento de alumnos del reporte de Inscripciones (05/11/2026). PI-88 y PI-89 cubren edición, reincorporación y privacidad de contactos del plantel (09/11/2026). PI-90 es la foto de perfil que Google manda en el login y el back guarda y devuelve (10/11/2026). PI-91 es la liquidación a precio de lista de lo cobrado con promoción (13/11/2026). PI-93 es el panel del portal del alumno (13/11/2026). PI-94 es el historial de asistencia de la ficha. PI-97 a PI-99 son el cambio de horarios dentro de lo contratado, el cambio de plan programado y la baja programada de un horario con alumnos (13/11/2026). PI-101 son los planes y las actividades solo para menores, como Kid Fit (24/11/2026).
 
@@ -1263,9 +1264,21 @@ PI-07 a PI-09 cubren riesgos de control de acceso que los tests unitarios no ven
 
 **Automatizado:** Sí (G-45 a G-47).
 
+#### PI-102 — Un alumno tiene que tener al menos 5 años
+
+**US:** US-05, US-09 · **Precondición:** escenario de demostración cargado y reloj fijo el 25/11/2026 a las 12:00 de Argentina.
+
+1. Marina da de alta un menor nacido el 26/11/2021, que cumple 5 años mañana (`POST /alumnos`), y después el mismo menor nacido el 25/11/2021, que los cumple hoy.
+2. Pre-inscribe en el plan Básico a un menor nacido el 26/11/2021 (`POST /preinscripciones`).
+3. Da de alta un menor nacido en 2016 y le cambia la fecha de nacimiento al 26/11/2021 (`PATCH /alumnos/:id`).
+
+**Resultado esperado:** el alta del paso 1 con el 26/11/2021 y los pedidos de los pasos 2 y 3 responden 400 con `VALIDATION_ERROR` y "El alumno tiene que tener al menos 5 años". El rechazo del paso 1 no crea usuarios ni alumnos, el del paso 2 tampoco crea inscripciones, y en el paso 3 la fecha de nacimiento guardada sigue siendo la de 2016. El alta con el 25/11/2021 responde 201 y guarda esa fecha.
+
+**Automatizado:** Sí (E-30 a E-32).
+
 ## 7. Tests automatizados
 
-373 tests en veintiún archivos, según la corrida del 21/11/2026 (algunos archivos numeran sus códigos por regla y no por test, así que la tabla no suma lo mismo):
+383 tests en veintiún archivos, según la corrida del 25/11/2026 (algunos archivos numeran sus códigos por regla y no por test, así que la tabla no suma lo mismo):
 
 | Archivo | Ubicación                                                                       | Tests            | Casos                             |
 | :-----: | :------------------------------------------------------------------------------ | :--------------- | :-------------------------------- |
@@ -1273,7 +1286,7 @@ PI-07 a PI-09 cubren riesgos de control de acceso que los tests unitarios no ven
 |    B    | `back/src/__tests__/integracion/actividades-y-horarios.integration.test.ts`     | 21 (B-01 a B-21) | PI-04, PI-05, PI-06, PI-46        |
 |    C    | `back/src/shared/db/__tests__/catalogo-seguridad.integration.test.ts`           | 3 (C-01 a C-03)  | PI-09                             |
 |    D    | `back/src/__tests__/integracion/planes.integration.test.ts`                     | 14 (D-01 a D-14) | PI-11, PI-12, PI-13, PI-14        |
-|    E    | `back/src/__tests__/integracion/alumnos.integration.test.ts`                    | 29 (E-01 a E-29) | PI-15 a PI-18, PI-25, PI-26, PI-31, PI-93, PI-94 |
+|    E    | `back/src/__tests__/integracion/alumnos.integration.test.ts`                    | 32 (E-01 a E-32) | PI-15 a PI-18, PI-25, PI-26, PI-31, PI-93, PI-94, PI-102 |
 |    F    | `back/src/modules/gestion-personas/alumno/__tests__/alumno.integration.test.ts` | 3 (F-01 a F-03)  | PI-19                             |
 |    G    | `back/src/__tests__/integracion/inscripciones.integration.test.ts`              | 47 (G-01 a G-47) | PI-20 a PI-24, PI-27, PI-30, PI-32, PI-37, PI-38, PI-41, PI-44, PI-64, PI-66, PI-97 a PI-99, PI-101 |
 |    H    | `back/src/__tests__/integracion/cuotas-y-pagos.integration.test.ts`             | 26 (H-01 a H-26) | PI-33 a PI-36, PI-40, PI-42, PI-43, PI-45, PI-51, PI-52, PI-95, PI-96 |
@@ -1338,6 +1351,9 @@ PI-07 a PI-09 cubren riesgos de control de acceso que los tests unitarios no ven
 | E-27        | La tutora ve el panel de su menor una vez que pagó; la alumna no ve el de otro (404) y la profesora no tiene panel (403) | PI-93 |
 | E-28        | La propietaria pagina el historial de las clases dictadas de la ficha, de la más nueva, y filtra presentes o ausentes con los contadores sin filtrar | PI-94 |
 | E-29        | La profesora a cargo ve el historial; la que no lo tiene a cargo recibe 403, exista o no el alumno, y la alumna no tiene acceso | PI-94 |
+| E-30        | El alta rechaza con 400 a quien cumple 5 años mañana, sin guardar usuarios ni alumnos, y acepta a quien los cumple hoy con esa fecha guardada | PI-102 |
+| E-31        | La pre-inscripción rechaza con 400 a un alumno de menos de 5 años sin crear el alumno ni la inscripción | PI-102 |
+| E-32        | La modificación rechaza con 400 una fecha de nacimiento con menos de 5 años y deja la que tenía | PI-102 |
 | F-01 a F-03 | Activación de un mayor (rol `ALUMNO`, idempotente) y de un menor (rol `TUTOR` a su tutora); baja que corta el acceso y reactivación que lo devuelve                             | PI-19 |
 | G-01 a G-03 | Inscripción preinscripta, precio vigente, filtros, validación de reglas, duplicados y cupo                                                                                   | PI-20 |
 | G-04, G-05  | Alta definitiva idempotente, rol `ALUMNO`, login, revalidación de cupo y activación ausente de la API (404)                                                                   | PI-21 |
@@ -1831,6 +1847,9 @@ Se rompió a propósito cada regla, se comprobó que algún test fallara y se re
 | Un plan solo para menores admite a un mayor de edad (PI-101)                          | G-45 y tres unitarios de `InscripcionService` |
 | Una actividad para menores admite a un mayor de edad (PI-101)                         | G-46 y un unitario de `InscripcionService` |
 | Un plan solo para menores acepta una actividad de adultos (PI-101)                    | G-46 y un unitario de `InscripcionService` |
+| El alta no revisa la edad mínima de 5 años (PI-102)                                   | E-30, E-31 y un unitario de `AlumnoService` |
+| La modificación no revisa la edad mínima de 5 años (PI-102)                           | E-32 y un unitario de `AlumnoService` |
+| Quien cumple 5 años hoy todavía no los tiene (el límite corrido un día, PI-102)       | E-30 y un unitario de `cumplioLaEdad` |
 | La activación del primer pago no le da el rol al tutor (PI-100)                       | V-10 (la tutora no entra), V-16, V-21                                                                       |
 | Un pago de hoy queda con la hora al azar, aunque sea posterior al momento de la carga (PI-100) | V-15                                                                                               |
 
@@ -1895,6 +1914,7 @@ Además, apuntada a la base de desarrollo (`mifr`), las pruebas se negaron a cor
 | 21/11/2026 | Datos de la presentación (`db:seed:presentacion`, PI-100) | 373 | 373 aprobados | — | Pasaron también los 2804 tests unitarios; la cobertura global sigue debajo del 100 % por código anterior a este cambio (rutinas, promociones, actividades y asistencia), que también hace fallar el CI desde el 13/11/2026. Chequeo de tipos y formato correctos. Las 2 fallas provocadas fueron detectadas |
 | 24/11/2026 | Plan solo para menores (PI-101) y las clases de hoy al final de la presentación (V-25) | 379 | 379 aprobados | 212,7 s | Pasaron también los 2850 tests unitarios, con cobertura del 100 %; chequeo de tipos y formato correctos. La migración `agregar_plan_solo_menores` se aplicó sobre la base de prueba. Las 2 fallas provocadas fueron detectadas |
 | 25/11/2026 | Actividades para menores (PI-101, G-46)                               | 380 | 380 aprobados | — | Pasaron también los 2854 tests unitarios, con cobertura del 100 %; chequeo de tipos y formato correctos. La migración `agregar_actividad_solo_menores` se aplicó sobre la base de prueba. Las 2 fallas provocadas fueron detectadas |
+| 25/11/2026 | Edad mínima de 5 años del alumno (PI-102)                             | 383 | 383 aprobados | 218,7 s | Pasaron también los 2860 tests unitarios, con cobertura del 100 %; chequeo de tipos y formato correctos. Las 3 fallas provocadas fueron detectadas |
 
 ### 8.2 Resultado por caso
 
@@ -1972,6 +1992,7 @@ Además, apuntada a la base de desarrollo (`mifr`), las pruebas se negaron a cor
 | PI-100        | 24/11/2026 | Francisco Andrade | Aprobado con observaciones | Pasan V-22 a V-24 (alumnos históricos de los dos años anteriores y franjas de todos los niveles). Falla V-20, igual que con el código anterior al cambio (sección 9) |
 | PI-100        | 24/11/2026 | Francisco Andrade | Aprobado           | Pasan V-01 a V-25 (defecto D-23)                                                  |
 | PI-101        | 25/11/2026 | Francisco Andrade | Aprobado           | Pasan G-45 a G-47; sin defectos                                                   |
+| PI-102        | 25/11/2026 | Francisco Andrade | Aprobado           | Pasan E-30 a E-32; sin defectos                                                   |
 
 ### 8.3 Defectos
 
@@ -2033,6 +2054,7 @@ Los defectos se numeran D-01, D-02…
 | PI-98 | Si el alumno paga la cuota siguiente del plan viejo antes de la fecha del cambio programado, el cambio se aplica igual ese día, con la cuota del plan viejo todavía corriendo. Falta decidir si se corre la fecha o se frena el cobro | Abierto |
 | PI-98 | `AplicadorProgramados` corre solo con el intervalo de `index.ts`: en Render, si el proceso se duerme antes de la hora, no corre. Falta decidir si corre también al consultar (como el planificador de avisos) o con un Cron Job | Abierto |
 | PI-100 | V-20 falla con o sin los alumnos históricos (corrida del 24/11/2026): el informe de inactivos no trae a Daiana Silva (HIIT 10:00, martes y jueves), que el elenco marca con `dejoDeVenir`. Resuelto (24/11/2026): lo causaba `GET /clases/hoy` en un test anterior, que cerraba la clase de hoy con todos presentes (defecto D-23) | Cerrado |
+| PI-102 | `PATCH /usuarios/:id` también cambia la `fecha_nacimiento` de un usuario que es alumno y no revisa la edad mínima de 5 años (exige `USUARIOS_EDITAR`). Falta decidir si se valida ahí o si la fecha de un alumno se cambia solo desde `PATCH /alumnos/:id` | Abierto |
 
 ## 10. Cómo sumar casos
 
@@ -2122,3 +2144,4 @@ Los defectos se numeran D-01, D-02…
 |   2.48  | 24/11/2026 | PI-100: las clases de hoy pasan a un test propio al final del archivo, V-25, para que su cierre automático no le corte la racha a quien dejó de venir; defecto D-23 y punto de V-20 cerrado | Francisco Andrade |
 |   2.49  | 24/11/2026 | Caso PI-101 (un plan solo para menores no admite a quien ya cumplió 18 años) y tests G-45 y G-46; US-05, US-11 y US-14 lo suman | Francisco Andrade |
 |   2.50  | 25/11/2026 | PI-101 suma las actividades para menores: un plan solo para menores ofrece solo esas y no admiten a un mayor; G-46 nuevo y la marca de la propietaria pasa a G-47 | Francisco Andrade |
+|   2.51  | 25/11/2026 | Caso PI-102 (un alumno tiene que tener al menos 5 años) y tests E-30 a E-32; US-05 y US-09 lo suman; punto a confirmar sobre `PATCH /usuarios/:id` | Francisco Andrade |
