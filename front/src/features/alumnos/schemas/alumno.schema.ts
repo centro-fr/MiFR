@@ -89,7 +89,8 @@ export const tutorFormSchema = z
       .min(1, "El apellido del tutor es obligatorio")
       .max(60, "Máximo 60 caracteres")
       .regex(/^\p{L}[\p{L}\p{M} '’.-]*$/u, "Solo puede contener letras, espacios y guiones"),
-    dni: dniPersona.optional().or(z.literal("")),
+    // Obligatorio: con el DNI el back reconoce a un tutor que ya existe y lo reusa con otro menor.
+    dni: dniPersona,
     telefono: z
       .string()
       .trim()

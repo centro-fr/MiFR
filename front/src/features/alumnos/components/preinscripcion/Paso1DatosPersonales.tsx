@@ -308,6 +308,21 @@ export function Paso1DatosPersonales({
             </div>
 
             <div className={CAMPO_MODAL}>
+              <Label htmlFor="tutor-dni" className="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200">
+                DNI <span className="text-destructive">*</span>
+              </Label>
+              <Input
+                id="tutor-dni"
+                inputMode="numeric"
+                placeholder="Ej: 28111222"
+                value={datos.tutor?.dni || ""}
+                onChange={(e) => actualizarTutor("dni", soloDigitosDeDni(e.target.value))}
+                {...propsDeCampo("tutor.dni")}
+              />
+              <MensajeError campo="tutor.dni" errores={errores} />
+            </div>
+
+            <div className={CAMPO_MODAL}>
               <Label htmlFor="tutor-fecha-nac" className="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200">
                 Fecha de nacimiento <span className="text-destructive">*</span>
               </Label>

@@ -203,6 +203,31 @@ describe("Esquema Zod alumnoFormSchema (US-05 y US-06)", () => {
     }
   });
 
+  it("falla si el tutor no tiene DNI, que el back exige para reconocerlo", () => {
+    const tutorSinDni = {
+      nombre: "Lucas",
+      apellido: "Pérez",
+      dni: "55123456",
+      fecha_nacimiento: "2015-08-10",
+      ...contactoEmergenciaValido,
+      apto_medico: false,
+      tutor: {
+        nombre: "Mariana",
+        apellido: "García",
+        dni: "",
+        telefono: "3514998877",
+        email: "mariana.tutor@example.com",
+        fecha_nacimiento: "1982-03-15",
+      },
+    };
+
+    const resultado = alumnoFormSchema.safeParse(tutorSinDni);
+    expect(resultado.success).toBe(false);
+    if (!resultado.success) {
+      expect(resultado.error.issues.some((i) => i.path.join(".") === "tutor.dni")).toBe(true);
+    }
+  });
+
   it("falla si el tutor indicado es también menor de edad", () => {
     const tutorMenor = {
       nombre: "Lucas",

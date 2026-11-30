@@ -362,13 +362,14 @@ export function usePreinscripcion({
         tutor:
           menorDeEdad &&
             datosAlumno.tutor?.nombre &&
+            datosAlumno.tutor?.dni &&
             datosAlumno.tutor?.telefono &&
             datosAlumno.tutor?.email &&
             datosAlumno.tutor?.fecha_nacimiento
             ? {
               nombre: datosAlumno.tutor.nombre.trim(),
               apellido: (datosAlumno.tutor.apellido?.trim() || datosAlumno.tutor.nombre.trim()),
-              dni: datosAlumno.tutor.dni?.trim() || undefined,
+              dni: datosAlumno.tutor.dni.trim(),
               telefono: datosAlumno.tutor.telefono.trim(),
               email: datosAlumno.tutor.email.trim(),
               fecha_nacimiento: datosAlumno.tutor.fecha_nacimiento,
