@@ -360,6 +360,8 @@ export interface AlumnoDelElenco {
   asistencia: number;
   // Faltó a las últimas clases: lo muestra el reporte de inactivos (US-22).
   dejoDeVenir?: boolean;
+  // Dejó de venir un tiempo y volvió: faltó a todas las clases de ese tramo.
+  pausa?: { desdeHaceDias: number; hastaHaceDias: number };
   aptoMedico?: boolean;
   observaciones?: string;
   inscripciones: InscripcionDelElenco[];
@@ -426,6 +428,21 @@ const NOMBRES_LUCIA_TARDE: [string, string][] = [
 
 const ALUMNOS_POR_HORARIO_LUCIA_TARDE = 5;
 
+// Para la presentación, uno de cada cuatro alumnos de la tarde debe la cuota (alternando vencida y en
+// gracia), así el indicador "Deben la cuota" del inicio de Lucía muestra un número realista.
+const CADA_CUANTOS_DEBE_LUCIA_TARDE = 4;
+
+function cobroDeLuciaTarde(indice: number): Pick<InscripcionDelElenco, "pago" | "forma" | "inicioHaceDias"> {
+  const forma = indice % 2 === 0 ? "efectivo" : "transferencia";
+  if (indice % CADA_CUANTOS_DEBE_LUCIA_TARDE !== CADA_CUANTOS_DEBE_LUCIA_TARDE - 1) {
+    return { pago: "puntual", forma, inicioHaceDias: 20 };
+  }
+  const deudor = Math.floor(indice / CADA_CUANTOS_DEBE_LUCIA_TARDE);
+  return deudor % 2 === 0
+    ? { pago: "vencida", forma: "efectivo", inicioHaceDias: 45 }
+    : { pago: "por_vencer", forma: "efectivo", inicioHaceDias: 33 };
+}
+
 function normalizarParaEmail(texto: string): string {
   return texto
     .normalize("NFD")
@@ -440,7 +457,7 @@ function alumnosDeLuciaTarde(): AlumnoDelElenco[] {
       const indice = indiceHora * ALUMNOS_POR_HORARIO_LUCIA_TARDE + posicion;
       const [nombre, apellido] = NOMBRES_LUCIA_TARDE[indice];
       const numero = String(indice + 1).padStart(2, "0");
-      const pago = indice % 2 === 0 ? PUNTUAL_EFECTIVO : PUNTUAL_TRANSFERENCIA;
+      const cobro = cobroDeLuciaTarde(indice);
       return {
         nombre,
         apellido,
@@ -458,16 +475,14 @@ function alumnosDeLuciaTarde(): AlumnoDelElenco[] {
             actividad: "FUNCIONAL",
             hora,
             dias: [1, 2, 3, 4, 5],
-            inicioHaceDias: 20,
-            ...pago,
+            ...cobro,
           },
           {
             plan: "Básico",
             actividad: "FUNCIONAL",
             hora,
             dias: [6, 7],
-            inicioHaceDias: 20,
-            ...pago,
+            ...cobro,
           },
         ],
       };
@@ -487,6 +502,7 @@ export const ALUMNOS: AlumnoDelElenco[] = [
     direccion: "Av. San Martín 123",
     contacto: ["Raúl Pérez", "388 461-0102"],
     asistencia: 0.92,
+    pausa: { desdeHaceDias: 50, hastaHaceDias: 7 },
     aptoMedico: true,
     inscripciones: [
       { plan: "Intermedio", actividad: "FUNCIONAL", hora: "18:00", inicioHaceDias: 150, ...PUNTUAL_EFECTIVO },

@@ -97,6 +97,189 @@ const CIRCUITO_MOTRIZ: Dia[] = [
   },
 ];
 
+// Camila Pérez es la cuenta de alumna del login de prueba: en la presentación se le asigna una rutina
+// nueva en vivo, así que llega con historial. Los nombres no se pueden repetir por alumna.
+const DNI_CAMILA = "35123456";
+
+interface RutinaDelHistorial {
+  nombre: string;
+  observaciones: string;
+  dias: Dia[];
+}
+
+const HISTORIAL_DE_CAMILA: RutinaDelHistorial[] = [
+  {
+    nombre: "Adaptación general",
+    observaciones: "Primer mes: aprender la técnica con cargas livianas",
+    dias: [
+      {
+        nombre: "Día 1 · Cuerpo completo",
+        ejercicios: [
+          ejercicio("Sentadilla goblet", 3, "12"),
+          ejercicio("Remo con mancuerna a una mano", 3, "12"),
+          ejercicio("Puente de glúteos", 3, "15"),
+          ejercicio("Plancha frontal", 3, "20 s"),
+        ],
+      },
+    ],
+  },
+  {
+    nombre: "Fuerza base",
+    observaciones: "Sube a dos días, descanso de 90 s entre series",
+    dias: [
+      {
+        nombre: "Día 1 · Tren inferior",
+        ejercicios: [
+          ejercicio("Sentadilla goblet", 4, "10"),
+          ejercicio("Peso muerto rumano", 3, "10", "Espalda neutra"),
+          ejercicio("Estocadas", 3, "10 por pierna"),
+          ejercicio("Elevación de talones de pie", 3, "15"),
+        ],
+      },
+      {
+        nombre: "Día 2 · Tren superior",
+        ejercicios: [
+          ejercicio("Press plano con mancuernas", 4, "10"),
+          ejercicio("Jalón al pecho", 4, "10"),
+          ejercicio("Press de hombros con mancuernas", 3, "10"),
+          ejercicio("Bicho muerto (deadbug)", 3, "10"),
+        ],
+      },
+    ],
+  },
+  {
+    nombre: "Glúteos y core",
+    observaciones: "Pidió foco en glúteos; el core se trabaja todos los días",
+    dias: [
+      {
+        nombre: "Día 1 · Glúteos",
+        ejercicios: [
+          ejercicio("Hip thrust", 4, "12"),
+          ejercicio("Sentadilla sumo", 3, "12"),
+          ejercicio("Patada de glúteos en polea", 3, "12 por pierna"),
+          ejercicio("Abductores en máquina", 3, "15"),
+        ],
+      },
+      {
+        nombre: "Día 2 · Core y espalda",
+        ejercicios: [
+          ejercicio("Remo en polea baja", 4, "12"),
+          ejercicio("Plancha lateral", 3, "30 s"),
+          ejercicio("Giros rusos (russian twist)", 3, "20"),
+          ejercicio("Pájaro perro (bird dog)", 3, "10", "Alternando lados"),
+        ],
+      },
+    ],
+  },
+  {
+    nombre: "Hipertrofia 3 días",
+    observaciones: "Más volumen: 4 series y última serie al fallo técnico",
+    dias: [
+      {
+        nombre: "Día 1 · Piernas",
+        ejercicios: [
+          ejercicio("Sentadilla con barra", 4, "8-10"),
+          ejercicio("Prensa de piernas 45°", 4, "12"),
+          ejercicio("Curl femoral acostado", 3, "12"),
+          ejercicio("Elevación de talones sentado", 3, "15"),
+        ],
+      },
+      {
+        nombre: "Día 2 · Empuje",
+        ejercicios: [
+          ejercicio("Press inclinado con mancuernas", 4, "10"),
+          ejercicio("Vuelos laterales con mancuernas", 4, "12"),
+          ejercicio("Extensión de tríceps en polea alta", 3, "12"),
+        ],
+      },
+      {
+        nombre: "Día 3 · Tracción",
+        ejercicios: [
+          ejercicio("Remo con barra", 4, "10"),
+          ejercicio("Jalón al pecho agarre cerrado", 4, "10"),
+          ejercicio("Curl de bíceps con mancuernas", 3, "12"),
+          ejercicio("Face pull en polea", 3, "15"),
+        ],
+      },
+    ],
+  },
+  {
+    nombre: "Fuerza y acondicionamiento",
+    observaciones: "Combina fuerza con un bloque metabólico al final",
+    dias: [
+      {
+        nombre: "Día 1 · Fuerza inferior",
+        ejercicios: [
+          ejercicio("Peso muerto tradicional", 5, "5", "Subir la carga solo si la técnica se mantiene"),
+          ejercicio("Sentadilla búlgara", 3, "8 por pierna"),
+          ejercicio("Hip thrust", 4, "10"),
+          ejercicio("Kettlebell swing", 3, "15"),
+        ],
+      },
+      {
+        nombre: "Día 2 · Fuerza superior",
+        ejercicios: [
+          ejercicio("Press de banca plano", 5, "5"),
+          ejercicio("Dominadas", 4, "6", "Con banda si hace falta"),
+          ejercicio("Press militar con barra", 3, "8"),
+          ejercicio("Mountain climbers", 3, "30 s"),
+        ],
+      },
+      {
+        nombre: "Día 3 · Metabólico",
+        ejercicios: [
+          ejercicio("Burpees", 4, "10"),
+          ejercicio("Salto al cajón (box jump)", 4, "8"),
+          ejercicio("Jumping jacks", 3, "40 s"),
+          ejercicio("Rueda abdominal", 3, "10"),
+        ],
+      },
+    ],
+  },
+];
+
+// La historia de Camila para la presentación: entrena y mejora, se toma una pausa (la del elenco, en la
+// que falta a todas las clases) y vuelve con algo de retroceso. Ahí se le asigna la rutina nueva en vivo.
+interface MedicionDelRecorrido {
+  // Hace cuántos días se midió; null es el día de la inscripción.
+  haceDias: number | null;
+  observaciones: string | null;
+  valores: Partial<Record<CodigoMedida, number>>;
+}
+
+const MEDICIONES_DE_CAMILA: MedicionDelRecorrido[] = [
+  {
+    haceDias: null,
+    observaciones: "Medidas de la pre-inscripción",
+    valores: { PESO: 68.5, TALLA: 165 },
+  },
+  {
+    haceDias: 115,
+    observaciones: null,
+    valores: { PESO: 67.6, TALLA: 165, CINTURA: 79, CADERA: 101, GRASA_CORPORAL: 27.5 },
+  },
+  {
+    haceDias: 90,
+    observaciones: null,
+    valores: { PESO: 66.7, TALLA: 165, CINTURA: 77.4, CADERA: 100, GRASA_CORPORAL: 26.4 },
+  },
+  {
+    haceDias: 70,
+    observaciones: "Muy buena constancia",
+    valores: { PESO: 65.8, TALLA: 165, CINTURA: 75.9, CADERA: 99.1, GRASA_CORPORAL: 25.3 },
+  },
+  {
+    haceDias: 52,
+    observaciones: null,
+    valores: { PESO: 65.1, TALLA: 165, CINTURA: 74.6, CADERA: 98.4, GRASA_CORPORAL: 24.5 },
+  },
+  {
+    haceDias: 6,
+    observaciones: "Retoma después de seis semanas sin entrenar",
+    valores: { PESO: 66.9, TALLA: 165, CINTURA: 76.8, CADERA: 99.6, GRASA_CORPORAL: 26.1 },
+  },
+];
+
 const DNI_CON_COMPLEMENTO = ["39777888", "38456789"];
 const DNI_MENORES_DE_MARIANA = ["53234567", "55321987"];
 // Benjamín López tiene además dos mediciones (front/src/mocks/data/rutinas.ts).
@@ -126,6 +309,9 @@ export async function cargarRutinasYProgreso(
           : [TREN_INFERIOR, TREN_SUPERIOR];
       await cargarRutinas(prisma, hoy, inscripcion, CARLA, dias, ids);
       await cargarMediciones(prisma, hoy, inscripcion, CARLA, tipos, azar, ids, false);
+    } else if (dni === DNI_CAMILA) {
+      await cargarHistorialDeRutinas(prisma, hoy, inscripcion, LUCIA, HISTORIAL_DE_CAMILA, ids);
+      await cargarMedicionesDeCamila(prisma, hoy, inscripcion, LUCIA, tipos, ids);
     } else if (DNI_CON_COMPLEMENTO.includes(dni)) {
       await cargarRutinas(prisma, hoy, inscripcion, LUCIA, COMPLEMENTO_DE_FUERZA, ids);
     } else if (DNI_MENORES_DE_MARIANA.includes(dni)) {
@@ -189,6 +375,65 @@ async function cargarRutinas(
       activa: true,
     },
   });
+}
+
+// Reparte en partes iguales el tiempo entre la inscripción y la pausa (o hoy, si no la tuvo): cada rutina
+// cierra el día antes de que empiece la siguiente y la última sigue vigente.
+async function cargarHistorialDeRutinas(
+  prisma: PrismaClient,
+  hoy: Date,
+  inscripcion: InscripcionCargada,
+  emailProfesora: string,
+  historial: RutinaDelHistorial[],
+  ids: Ids,
+): Promise<void> {
+  const id_profesora = ids.idProfesora.get(emailProfesora) as number;
+  const { pausa } = inscripcion.alumno;
+  const hastaLaPausa = pausa ? sumarDias(hoy, -pausa.desdeHaceDias) : hoy;
+  const duracion = Math.floor(diasEntre(inscripcion.desde, hastaLaPausa) / historial.length);
+  for (const [indice, { nombre, observaciones, dias }] of historial.entries()) {
+    const vigente = indice === historial.length - 1;
+    const desde = sumarDias(inscripcion.desde, indice * duracion);
+    await prisma.rutinas.create({
+      data: {
+        id_alumno: inscripcion.id_alumno,
+        id_profesora,
+        nombre,
+        fecha_desde: desde,
+        fecha_hasta: vigente ? null : sumarDias(desde, duracion - 1),
+        contenido: { dias },
+        observaciones,
+        activa: vigente,
+      },
+    });
+  }
+}
+
+async function cargarMedicionesDeCamila(
+  prisma: PrismaClient,
+  hoy: Date,
+  inscripcion: InscripcionCargada,
+  emailProfesora: string,
+  tipos: Map<CodigoMedida, number>,
+  ids: Ids,
+): Promise<void> {
+  const id_profesora = ids.idProfesora.get(emailProfesora) as number;
+  for (const { haceDias, observaciones, valores } of MEDICIONES_DE_CAMILA) {
+    await prisma.registros_progreso.create({
+      data: {
+        id_alumno: inscripcion.id_alumno,
+        id_profesora,
+        fecha: haceDias === null ? inscripcion.desde : sumarDias(hoy, -haceDias),
+        observaciones,
+        medidas: {
+          create: Object.entries(valores).map(([codigo, valor]) => ({
+            id_tipo_medida: tipos.get(codigo as CodigoMedida) as number,
+            valor,
+          })),
+        },
+      },
+    });
+  }
 }
 
 interface MedidasBase {
