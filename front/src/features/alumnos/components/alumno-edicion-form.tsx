@@ -70,7 +70,8 @@ export function AlumnoEdicionForm({ alumno, esPropietaria, onCancelar, onGuardad
         <h2 className="text-base font-extrabold text-[#181C26] dark:text-white">Datos del alumno</h2>
         {!esPropietaria && (
           <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-            Podés cambiar el contacto y las observaciones. Los datos personales los cambia la propietaria.
+            Podés cambiar el contacto y, si presentó el apto médico, las observaciones. Los datos personales y
+            el apto los cambia la propietaria.
           </p>
         )}
         <div className="mt-4">

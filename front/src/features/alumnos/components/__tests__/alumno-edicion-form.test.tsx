@@ -135,14 +135,18 @@ describe("AlumnoEdicionForm", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("La fecha del apto médico no puede ser futura");
   });
 
-  it("al apagar el apto médico oculta la fecha y la manda borrada", () => {
+  it("al apagar el apto médico oculta la fecha y las observaciones y las manda borradas", () => {
     renderFormulario(formulario());
 
     fireEvent.click(screen.getByRole("switch", { name: "Apto médico (opcional)" }));
     expect(screen.queryByLabelText("Fecha de emisión del apto *")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Observaciones o antecedentes médicos (opcional)")).not.toBeInTheDocument();
     guardar();
 
-    expect(mutate).toHaveBeenCalledWith({ apto_medico: false, fecha_apto_medico: null }, expect.anything());
+    expect(mutate).toHaveBeenCalledWith(
+      { apto_medico: false, fecha_apto_medico: null, observaciones: null },
+      expect.anything(),
+    );
   });
 
   it("manda solo lo que cambió", () => {
