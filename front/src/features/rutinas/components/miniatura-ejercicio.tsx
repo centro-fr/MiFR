@@ -1,3 +1,5 @@
+import { cn } from "@/utils/cn";
+
 // Miniatura de un ejercicio: la usan el editor de rutinas (US-27) y la rutina del alumno (US-28).
 
 // Fijado al mismo commit que el catálogo (public/ejercicios-es.LICENSE.md) y no a main: el repositorio es
@@ -30,7 +32,10 @@ export function MiniaturaEjercicio({ nombre, gifUrl, className }: { nombre: stri
       src={`${CDN_EJERCICIOS}/${gifUrl}`}
       alt={nombre}
       loading="lazy"
-      className={`${className} shrink-0 rounded-lg border border-slate-200 bg-slate-100 object-cover dark:border-slate-700 dark:bg-slate-700`}
+      className={cn(
+        "shrink-0 rounded-lg border border-slate-200 bg-slate-100 object-cover dark:border-slate-700 dark:bg-slate-700",
+        className,
+      )}
       onError={(e) => {
         e.currentTarget.src = `${RESPALDO_EJERCICIOS}/${gifUrl}`;
       }}

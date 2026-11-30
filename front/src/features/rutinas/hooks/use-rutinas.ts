@@ -15,6 +15,7 @@ import {
   type ActualizarRutinaBody,
 } from "@/features/rutinas/api/rutinas-api";
 import type { CorregirMedicionBody, CrearRutinaBody, RegistrarMedicionBody } from "@/features/rutinas/schemas/rutinas";
+import { MAS_USADOS_KEY } from "@/features/rutinas/hooks/use-ejercicios";
 import { usePermissions } from "@/features/seguridad/hooks/use-permissions";
 
 const RUTINAS_QUERY_KEY = ["rutinas"] as const;
@@ -53,7 +54,10 @@ export function useCrearRutina(idAlumno: number) {
   return useMutation({
     mutationFn: (cuerpo: CrearRutinaBody) => crearRutina(cuerpo),
     // La anterior también cambia (pasa al historial con fecha de fin): se vuelve a pedir el listado.
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: rutinasKey(idAlumno) }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: MAS_USADOS_KEY });
+      return queryClient.invalidateQueries({ queryKey: rutinasKey(idAlumno) });
+    },
   });
 }
 
@@ -62,7 +66,10 @@ export function useActualizarRutina(idAlumno: number) {
   return useMutation({
     mutationFn: ({ idRutina, cuerpo }: { idRutina: number; cuerpo: ActualizarRutinaBody }) =>
       actualizarRutina(idRutina, cuerpo),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: rutinasKey(idAlumno) }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: MAS_USADOS_KEY });
+      return queryClient.invalidateQueries({ queryKey: rutinasKey(idAlumno) });
+    },
   });
 }
 

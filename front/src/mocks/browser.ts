@@ -18,6 +18,7 @@ import { rankingAsistenciaHandlers } from "@/mocks/handlers/ranking-asistencia";
 import { reportesHandlers } from "@/mocks/handlers/reportes";
 import { reportesCentroHandlers } from "@/mocks/handlers/reportes-centro";
 import { rutinasHandlers } from "@/mocks/handlers/rutinas";
+import { ejerciciosHandlers } from "@/mocks/handlers/ejercicios";
 import { seguridadHandlers } from "@/mocks/handlers/seguridad";
 
 export const worker = setupWorker(
@@ -29,6 +30,7 @@ export const worker = setupWorker(
   ...horariosHandlers,
   // Antes que alumnos: si no, GET /alumnos/:id atrapa a GET /alumnos/mios.
   ...rutinasHandlers,
+  ...ejerciciosHandlers,
   ...alumnosHandlers,
   ...inscripcionesHandlers,
   ...planesHandlers,

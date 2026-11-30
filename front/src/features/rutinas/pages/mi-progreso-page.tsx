@@ -19,8 +19,9 @@ import {
   serieDeLaMedida,
   seriesPorRepeticiones,
 } from "@/features/rutinas/utils/formato-rutinas";
-import type { AlumnoConsultable, Rutina } from "@/types/rutinas";
+import type { AlumnoConsultable, EjercicioDeRutina, Rutina } from "@/types/rutinas";
 import { cn } from "@/utils/cn";
+import { SUBTITULO_PANTALLA } from "@/components/ui/estilos-pantalla";
 
 // US-28: el alumno consulta sus rutinas (la vigente y las anteriores) y su progreso;
 // el tutor, los de sus menores. Solo lectura: lo carga la profesora desde la ficha (US-27).
@@ -42,6 +43,30 @@ function enOrden(rutinas: Rutina[]): Rutina[] {
 
 function etiquetaDelDia(nombre: string, indice: number): string {
   return /^d[ií]a\b/iu.test(nombre) ? nombre : `Día ${indice + 1} · ${nombre}`;
+}
+
+/** El GIF ocupa todo el ancho de la tarjeta: en miniatura no se llegaba a ver el movimiento. */
+function EjercicioDelDia({ ejercicio }: { ejercicio: EjercicioDeRutina }) {
+  const gifUrl = resolverGifUrl(ejercicio.nombre);
+  return (
+    <li className={cn(CAJA, "overflow-hidden")}>
+      {gifUrl && (
+        // Fondo blanco también en modo oscuro: los GIFs del catálogo vienen sobre blanco.
+        <MiniaturaEjercicio
+          nombre={ejercicio.nombre}
+          gifUrl={gifUrl}
+          className="block aspect-[4/3] w-full rounded-none border-0 border-b border-border bg-white object-contain dark:border-border dark:bg-white"
+        />
+      )}
+      <div className="flex items-center gap-3 px-3.5 py-3">
+        <span className="min-w-0 flex-1">
+          <span className="block text-[15px] font-bold">{ejercicio.nombre}</span>
+          {ejercicio.notas && <span className="block text-xs whitespace-pre-line text-muted-foreground">{ejercicio.notas}</span>}
+        </span>
+        <span className="shrink-0 text-lg font-extrabold whitespace-nowrap tabular-nums">{seriesPorRepeticiones(ejercicio)}</span>
+      </div>
+    </li>
+  );
 }
 
 function RutinaPlegable({ rutina, abierta, onAlternar }: { rutina: Rutina; abierta: boolean; onAlternar: () => void }) {
@@ -85,19 +110,12 @@ function RutinaPlegable({ rutina, abierta, onAlternar }: { rutina: Rutina; abier
               );
             })}
           </div>
-          <ol aria-label="Ejercicios">
-            {dia.ejercicios.map((ejercicio, indice) => {
-              return (
-                <li key={`${ejercicio.nombre}-${indice}`} className="flex items-center gap-3 border-t border-border py-2.5">
-                  <MiniaturaEjercicio nombre={ejercicio.nombre} gifUrl={resolverGifUrl(ejercicio.nombre)} className="size-13" />
-                  <span className="min-w-0 flex-1">
-                    <span className="block font-bold">{ejercicio.nombre}</span>
-                    {ejercicio.notas && <span className="block text-xs text-muted-foreground">{ejercicio.notas}</span>}
-                  </span>
-                  <span className="shrink-0 font-extrabold whitespace-nowrap tabular-nums">{seriesPorRepeticiones(ejercicio)}</span>
-                </li>
-              );
-            })}
+          {/* En el celular, una tarjeta por fila. Con más lugar entran varias de unos 13rem: a todo el ancho el GIF
+              quedaba gigante. auto-fill deja las columnas vacías, así un día con un solo ejercicio no se estira. */}
+          <ol aria-label="Ejercicios" className="grid grid-cols-1 gap-3 pb-3 sm:grid-cols-[repeat(auto-fill,minmax(13rem,1fr))]">
+            {dia.ejercicios.map((ejercicio, indice) => (
+              <EjercicioDelDia key={`${ejercicio.nombre}-${indice}`} ejercicio={ejercicio} />
+            ))}
           </ol>
         </div>
       )}
@@ -116,7 +134,7 @@ function EncabezadoRutina({ alumno }: { alumno: AlumnoConsultable }) {
       <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl dark:text-white">
         {alumno.propio ? "Tu rutina" : `Rutina de ${alumno.nombre}`}
       </h1>
-      {autora && <p className="mt-1.5 text-sm text-muted-foreground">La armó {autora}</p>}
+      {autora && <p className={SUBTITULO_PANTALLA}>La armó {autora}</p>}
     </div>
   );
 }

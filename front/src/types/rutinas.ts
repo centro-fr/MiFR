@@ -23,6 +23,29 @@ export interface DiaDeRutina {
   ejercicios: EjercicioDeRutina[];
 }
 
+/** Un ejercicio propio del centro; el buscador de la rutina lo suma al catálogo público. */
+export interface EjercicioDelCentro {
+  id: number;
+  nombre: string;
+  grupoMuscular: string | null;
+  equipamiento: string | null;
+  descripcion: string | null;
+}
+
+/** Cuántas veces aparece un ejercicio (por nombre) en las rutinas cargadas. */
+export interface EjercicioMasUsado {
+  nombre: string;
+  usos: number;
+}
+
+/** Rutina armada sin alumno (ej. Movilidad): al cargar una rutina se copian sus días. */
+export interface RutinaModelo {
+  id: number;
+  nombre: string;
+  dias: DiaDeRutina[];
+  observaciones: string | null;
+}
+
 export interface Rutina {
   id: number;
   idProfesora: number;

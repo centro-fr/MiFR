@@ -5,11 +5,13 @@ import {
   CalendarCheck,
   CalendarClock,
   CalendarDays,
+  ClipboardList,
   Dumbbell,
   Gift,
   GraduationCap,
   House,
   LayoutDashboard,
+  PersonStanding,
   Presentation,
   Receipt,
   Tag,
@@ -63,6 +65,21 @@ const SECCION_PAGOS = "Pagos";
 const SECCION_REPORTES = "Reportes";
 const SECCION_CENTRO = "Centro";
 
+// Se usan al cargar una rutina. La propietaria los tiene en Centro; la profesora, en el grupo Rutinas, para
+// no sumar dos opciones a su barra inferior del celular.
+const EJERCICIOS = {
+  etiqueta: "Ejercicios",
+  icono: PersonStanding,
+  to: "/app/ejercicios",
+  descripcion: "Los ejercicios propios del centro, que se suman al catálogo al armar una rutina.",
+} satisfies ItemMenu & SubItemMenu;
+const RUTINAS_MODELO = {
+  etiqueta: "Rutinas modelo",
+  icono: ClipboardList,
+  to: "/app/rutinas-modelo",
+  descripcion: "Rutinas ya armadas (como una de movilidad) para copiar al cargar la de un alumno.",
+} satisfies ItemMenu & SubItemMenu;
+
 export const ITEMS_PROPIETARIA: ItemMenu[] = [
   { etiqueta: "Inicio", icono: House, to: "/app/dashboard" },
   {
@@ -113,6 +130,8 @@ export const ITEMS_PROPIETARIA: ItemMenu[] = [
   { etiqueta: "Horarios", icono: CalendarDays, seccion: SECCION_CENTRO, to: "/app/horarios" },
   { etiqueta: "Planes", icono: Tag, seccion: SECCION_CENTRO, to: "/app/planes" },
   { etiqueta: "Promociones", icono: Gift, seccion: SECCION_CENTRO, to: "/app/planes/promociones" },
+  { ...EJERCICIOS, seccion: SECCION_CENTRO },
+  { ...RUTINAS_MODELO, seccion: SECCION_CENTRO },
 ];
 
 const PERFIL: ItemMenu = { etiqueta: "Perfil", icono: UserRound, to: "/app/perfil" };
@@ -138,6 +157,8 @@ const CLASES_PROFESORA: ItemMenu[] = [
 export const ITEMS_PROFESORA: ItemMenu[] = [
   ...CLASES_PROFESORA,
   { etiqueta: "Alumnos", icono: Users, to: "/app/alumnos/listado", subrutasDe: SUBRUTAS_DE_ALUMNOS },
+  // Solo desplegable, sin pantalla propia: en la barra del celular abre sus dos opciones.
+  { etiqueta: "Rutinas", icono: Dumbbell, hijos: [EJERCICIOS, RUTINAS_MODELO] },
   { etiqueta: "Ranking", icono: Trophy, to: "/app/ranking" },
   PERFIL,
 ];

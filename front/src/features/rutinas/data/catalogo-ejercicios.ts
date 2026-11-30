@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { EJERCICIOS_DATASET_ES } from "@/features/rutinas/data/ejercicios-es";
+import type { EjercicioDelCentro } from "@/types/rutinas";
 
 const ejercicioDatasetSchema = z.object({
   id: z.string().min(1).max(10),
@@ -115,9 +116,39 @@ export async function cargarEjerciciosDataset(): Promise<EjercicioSugerido[]> {
   return cargaCatalogo;
 }
 
+/** Un ejercicio propio del centro con la forma de los del catálogo, para mostrarlos juntos en el buscador. */
+export function sugerenciaDelCentro(ejercicio: EjercicioDelCentro): EjercicioSugerido {
+  return {
+    id: `centro-${ejercicio.id}`,
+    nombre: ejercicio.nombre,
+    grupo_muscular: ejercicio.grupoMuscular ?? "",
+    equipamiento: ejercicio.equipamiento ?? "",
+    ...(ejercicio.descripcion ? { instrucciones: [ejercicio.descripcion] } : {}),
+  };
+}
+
+/** "Piernas · Barra", sin separadores sueltos cuando falta un dato (los del centro pueden no tenerlos). */
+export function detalleDelEjercicio(ejercicio: Pick<EjercicioSugerido, "grupo_muscular" | "equipamiento">): string {
+  return [ejercicio.grupo_muscular, ejercicio.equipamiento].filter((parte) => parte.trim() !== "").join(" · ");
+}
+
+interface OpcionesDeBusqueda {
+  /** Los propios del centro: van antes que los del catálogo público. */
+  delCentro?: EjercicioSugerido[];
+  /** Nombres de los más usados en las rutinas, de más a menos: suben al principio. */
+  masUsados?: string[];
+}
+
+function ordenarPorUso(ejercicios: EjercicioSugerido[], masUsados: string[]): EjercicioSugerido[] {
+  const posicion = new Map(masUsados.map((nombre, indice) => [normalizar(nombre), indice]));
+  const lugar = (ejercicio: EjercicioSugerido) => posicion.get(normalizar(ejercicio.nombre)) ?? Number.POSITIVE_INFINITY;
+  return [...ejercicios].sort((a, b) => lugar(a) - lugar(b));
+}
+
 export function buscarEjerciciosDelCatalogo(
   termino: string,
   catalogo: EjercicioSugerido[],
+  { delCentro = [], masUsados = [] }: OpcionesDeBusqueda = {},
 ): EjercicioSugerido[] {
   const busqueda = normalizar(termino.trim());
   if (!busqueda) return [];
@@ -133,21 +164,21 @@ export function buscarEjerciciosDelCatalogo(
     equipamiento: e.equipamiento,
     ...(e.gif_url ? { gif_url: e.gif_url } : {}),
   }));
-  const ejerciciosDataset = catalogo.filter((ejercicio) =>
+  const coincide = (ejercicio: EjercicioSugerido) =>
     normalizar(
       `${ejercicio.nombre} ${ejercicio.grupo_muscular} ${ejercicio.equipamiento} ${(ejercicio.instrucciones ?? []).join(" ")}`,
-    ).includes(busqueda),
-  );
+    ).includes(busqueda);
+  const ejerciciosDelCentro = delCentro.filter(coincide);
+  const ejerciciosDataset = catalogo.filter(coincide);
   const nombresIncluidos = new Set<string>();
 
-  return [...ejerciciosLocales, ...ejerciciosDataset]
-    .filter((ejercicio) => {
-      const nombreNormalizado = normalizar(ejercicio.nombre);
-      if (nombresIncluidos.has(nombreNormalizado)) return false;
-      nombresIncluidos.add(nombreNormalizado);
-      return true;
-    })
-    .slice(0, 15);
+  const sinRepetidos = [...ejerciciosDelCentro, ...ejerciciosLocales, ...ejerciciosDataset].filter((ejercicio) => {
+    const nombreNormalizado = normalizar(ejercicio.nombre);
+    if (nombresIncluidos.has(nombreNormalizado)) return false;
+    nombresIncluidos.add(nombreNormalizado);
+    return true;
+  });
+  return ordenarPorUso(sinRepetidos, masUsados).slice(0, 15);
 }
 
 export function resolverGifUrl(

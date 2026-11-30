@@ -53,7 +53,27 @@ export const miAlumnoApiSchema = z.object({
   propio: z.boolean(),
 });
 
+// Componentes Ejercicio y RutinaModelo: GET /ejercicios, /ejercicios/mas-usados y /rutinas-modelo.
+export const ejercicioDelCentroApiSchema = z.object({
+  id_ejercicio: idSchema,
+  nombre: z.string(),
+  grupo_muscular: z.string().nullable(),
+  equipamiento: z.string().nullable(),
+  descripcion: z.string().nullable(),
+});
+
+export const ejercicioMasUsadoApiSchema = z.object({ nombre: z.string(), usos: z.number().int().nonnegative() });
+
+export const rutinaModeloApiSchema = z.object({
+  id_rutina_modelo: idSchema,
+  nombre: z.string(),
+  contenido: contenidoApiSchema,
+  observaciones: z.string().nullable(),
+});
+
 export type RutinaApi = z.infer<typeof rutinaApiSchema>;
+export type EjercicioDelCentroApi = z.infer<typeof ejercicioDelCentroApiSchema>;
+export type RutinaModeloApi = z.infer<typeof rutinaModeloApiSchema>;
 export type MedicionApi = z.infer<typeof medicionApiSchema>;
 
 /**
@@ -86,3 +106,18 @@ export interface RegistrarMedicionBody {
  * todas las anteriores y observaciones en null la borra, así queda exactamente lo que se ve en el formulario.
  */
 export type CorregirMedicionBody = Omit<RegistrarMedicionBody, "id_alumno">;
+
+/** Cuerpo de POST /ejercicios; en PATCH va parcial y "" o null borra un campo opcional. */
+export interface GuardarEjercicioBody {
+  nombre: string;
+  grupo_muscular: string | null;
+  equipamiento: string | null;
+  descripcion: string | null;
+}
+
+/** Cuerpo de POST /rutinas-modelo; el contenido tiene la forma del de una rutina. */
+export interface GuardarRutinaModeloBody {
+  nombre: string;
+  contenido: CrearRutinaBody["contenido"];
+  observaciones: string | null;
+}

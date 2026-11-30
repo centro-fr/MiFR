@@ -419,13 +419,13 @@ export function RutinaYProgreso({ idAlumno, nombreAlumno, admiteCargas }: PropsR
                           key={fila.fecha + idx}
                           className="transition-colors hover:bg-pink-50/40 dark:hover:bg-slate-800/60"
                         >
-                          <td className="px-6 py-3.5 text-slate-600 dark:text-slate-400 font-medium">
+                          <td className="px-6 py-3.5 text-slate-700 dark:text-slate-200 font-semibold">
                             {formatearFechaCorta(fila.fecha)}
                           </td>
                           <td className="px-4 py-3.5 text-center font-bold text-slate-900 dark:text-white">
                             {fila.valor.toString().replace(".", ",")} {unidad}
                           </td>
-                          <td className="px-6 py-3.5 text-right text-slate-500 dark:text-slate-400 font-medium">
+                          <td className="px-6 py-3.5 text-right text-slate-700 dark:text-slate-200 font-semibold">
                             {textoCambio}
                           </td>
                         </tr>

@@ -1,7 +1,7 @@
 import { z } from "zod";
-import type { CrearRutinaBody } from "@/features/rutinas/schemas/rutinas";
+import type { CrearRutinaBody, GuardarRutinaModeloBody } from "@/features/rutinas/schemas/rutinas";
 import { problemaDelTexto, textoOpcional } from "@/features/rutinas/schemas/texto-libre";
-import type { Rutina } from "@/types/rutinas";
+import type { DiaDeRutina, Rutina, RutinaModelo } from "@/types/rutinas";
 
 // Nueva rutina de un alumno (US-27). Replica crearRutinaSchema del back: de 1 a 7 días, de 1 a 30
 // ejercicios por día, series de 1 a 20 y la fecha de fin no anterior a la de inicio.
@@ -48,22 +48,54 @@ export function valoresIniciales(hoy: string): RutinaFormValues {
   return { nombre: "", desde: hoy, hasta: "", dias: [diaVacio(1)], observaciones: "" };
 }
 
+function diasAFormulario(dias: DiaDeRutina[]): DiaFormValues[] {
+  return dias.map((dia) => ({
+    nombre: dia.nombre,
+    ejercicios: dia.ejercicios.map((ejercicio) => ({
+      nombre: ejercicio.nombre,
+      series: String(ejercicio.series),
+      repeticiones: ejercicio.repeticiones,
+      notas: ejercicio.notas ?? "",
+    })),
+  }));
+}
+
 export function valoresDeRutina(rutina: Rutina): RutinaFormValues {
   return {
     nombre: rutina.nombre,
     desde: rutina.desde.slice(0, 10),
     hasta: rutina.hasta ? rutina.hasta.slice(0, 10) : "",
-    dias: rutina.dias.map((dia) => ({
-      nombre: dia.nombre,
-      ejercicios: dia.ejercicios.map((ejercicio) => ({
-        nombre: ejercicio.nombre,
-        series: String(ejercicio.series),
-        repeticiones: ejercicio.repeticiones,
-        notas: ejercicio.notas ?? "",
-      })),
-    })),
+    dias: diasAFormulario(rutina.dias),
     observaciones: rutina.observaciones ?? "",
   };
+}
+
+/**
+ * Copia los días y las observaciones de un modelo a la rutina que se está cargando. El nombre solo se toma
+ * del modelo si todavía no se escribió uno, y las fechas quedan como estaban.
+ */
+export function valoresDesdeModelo(actuales: RutinaFormValues, modelo: RutinaModelo): RutinaFormValues {
+  return {
+    ...actuales,
+    nombre: actuales.nombre.trim() ? actuales.nombre : modelo.nombre,
+    dias: diasAFormulario(modelo.dias),
+    observaciones: modelo.observaciones ?? actuales.observaciones,
+  };
+}
+
+/**
+ * Deja la rutina sin contenido al volver a "Ninguna": un día vacío y sin observaciones. El nombre se borra solo
+ * si era el del modelo que se había copiado; las fechas quedan como estaban.
+ */
+export function sinModelo(actuales: RutinaFormValues, anterior?: RutinaModelo): RutinaFormValues {
+  const nombreDelModelo = anterior !== undefined && actuales.nombre.trim() === anterior.nombre;
+  return { ...actuales, nombre: nombreDelModelo ? "" : actuales.nombre, dias: [diaVacio(1)], observaciones: "" };
+}
+
+/** Un modelo no tiene fechas: el formulario las lleva igual para reusar el editor de la rutina. */
+export function valoresDeModelo(modelo: RutinaModelo | null, hoy: string): RutinaFormValues {
+  if (!modelo) return valoresIniciales(hoy);
+  return { nombre: modelo.nombre, desde: hoy, hasta: "", dias: diasAFormulario(modelo.dias), observaciones: modelo.observaciones ?? "" };
 }
 
 type Problema = [path: (string | number)[], mensaje: string];
@@ -108,13 +140,15 @@ function problemasDeLosDias(dias: DiaFormValues[]): Problema[] {
   });
 }
 
-function problemasDeLaRutina(valores: RutinaFormValues, nombresExistentes: string[] = []): Problema[] {
+const NOMBRE_REPETIDO = "Ya existe una rutina con este nombre para el alumno.";
+
+function problemasDeLaRutina(valores: RutinaFormValues, nombresExistentes: string[], mensajeRepetido: string): Problema[] {
   const problemas: Problema[] = [];
   const nombre = problemaObligatorio(valores.nombre, "Ponele un nombre a la rutina.", { maximo: LARGO.nombre });
   if (nombre) {
     problemas.push([["nombre"], nombre]);
   } else if (nombresExistentes.map((n) => n.trim().toLowerCase()).includes(valores.nombre.trim().toLowerCase())) {
-    problemas.push([["nombre"], "Ya existe una rutina con este nombre para el alumno."]);
+    problemas.push([["nombre"], mensajeRepetido]);
   }
   if (valores.hasta && valores.desde && valores.hasta < valores.desde) {
     problemas.push([["hasta"], "No puede ser anterior al inicio."]);
@@ -132,7 +166,7 @@ const ejercicioSchema = z.object({
   gif_url: z.string().optional(),
 });
 
-export function crearRutinaFormSchema(nombresExistentes: string[] = []) {
+export function crearRutinaFormSchema(nombresExistentes: string[] = [], mensajeRepetido = NOMBRE_REPETIDO) {
   return z
     .object({
       nombre: z.string(),
@@ -150,7 +184,7 @@ export function crearRutinaFormSchema(nombresExistentes: string[] = []) {
       observaciones: z.string(),
     })
     .superRefine((valores, ctx) => {
-      for (const [path, message] of problemasDeLaRutina(valores, nombresExistentes)) {
+      for (const [path, message] of problemasDeLaRutina(valores, nombresExistentes, mensajeRepetido)) {
         ctx.addIssue({ code: z.ZodIssueCode.custom, path, message });
       }
     });
@@ -158,23 +192,39 @@ export function crearRutinaFormSchema(nombresExistentes: string[] = []) {
 
 export const rutinaFormSchema = crearRutinaFormSchema();
 
-export function aCrearRutinaBody(idAlumno: number, valores: RutinaFormValues): CrearRutinaBody {
+function aContenido(dias: DiaFormValues[]): CrearRutinaBody["contenido"] {
   return {
-    id_alumno: idAlumno,
+    dias: dias.map((dia) => ({
+      nombre: dia.nombre.trim(),
+      ejercicios: dia.ejercicios.map((ejercicio) => ({
+        nombre: ejercicio.nombre.trim(),
+        series: Number(ejercicio.series.trim()),
+        repeticiones: ejercicio.repeticiones.trim(),
+        notas: textoOpcional(ejercicio.notas),
+      })),
+    })),
+  };
+}
+
+export function aCrearRutinaBody(idAlumno: number, valores: RutinaFormValues): CrearRutinaBody {
+  return { id_alumno: idAlumno, ...aActualizarRutinaBody(valores) };
+}
+
+/** La edición manda todo lo que muestra el formulario, sin el alumno, que no cambia. */
+export function aActualizarRutinaBody(valores: RutinaFormValues): Omit<CrearRutinaBody, "id_alumno"> {
+  return {
     nombre: valores.nombre.trim(),
     fecha_desde: valores.desde,
     fecha_hasta: valores.hasta || null,
-    contenido: {
-      dias: valores.dias.map((dia) => ({
-        nombre: dia.nombre.trim(),
-        ejercicios: dia.ejercicios.map((ejercicio) => ({
-          nombre: ejercicio.nombre.trim(),
-          series: Number(ejercicio.series.trim()),
-          repeticiones: ejercicio.repeticiones.trim(),
-          notas: textoOpcional(ejercicio.notas),
-        })),
-      })),
-    },
+    contenido: aContenido(valores.dias),
+    observaciones: textoOpcional(valores.observaciones),
+  };
+}
+
+export function aGuardarRutinaModeloBody(valores: RutinaFormValues): GuardarRutinaModeloBody {
+  return {
+    nombre: valores.nombre.trim(),
+    contenido: aContenido(valores.dias),
     observaciones: textoOpcional(valores.observaciones),
   };
 }

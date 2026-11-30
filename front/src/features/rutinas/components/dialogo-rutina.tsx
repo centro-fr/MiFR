@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useFieldArray, useForm } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { mensajeDeErrorApi } from "@/api/errores";
@@ -19,17 +19,15 @@ import { Input } from "@/components/ui/input";
 import { CampoFecha } from "@/components/formulario/campo-fecha";
 import { useActualizarRutina, useCrearRutina, useEliminarRutina } from "@/features/rutinas/hooks/use-rutinas";
 import {
-  MAXIMO_DIAS,
+  aActualizarRutinaBody,
   aCrearRutinaBody,
   crearRutinaFormSchema,
-  diaVacio,
   valoresDeRutina,
   valoresIniciales,
   type RutinaFormValues,
 } from "@/features/rutinas/schemas/rutina-form";
-import { textoOpcional } from "@/features/rutinas/schemas/texto-libre";
-import { cargarEjerciciosDataset, type EjercicioSugerido } from "@/features/rutinas/data/catalogo-ejercicios";
-import { EditorDiaRutina } from "@/features/rutinas/components/editor-dia-rutina";
+import { EditorDiasRutina } from "@/features/rutinas/components/editor-dias-rutina";
+import { SelectorDeRutinaModelo } from "@/features/rutinas/components/selector-rutina-modelo";
 
 import type { Rutina } from "@/types/rutinas";
 import { cn } from "@/utils/cn";
@@ -78,70 +76,18 @@ export function DialogoRutina({
     defaultValues: rutinaTarget ? valoresDeRutina(rutinaTarget) : valoresIniciales(fechaActualArgentina()),
   });
 
-  const { register, control, handleSubmit, formState: { errors } } = formulario;
-  const dias = useFieldArray({ control, name: "dias" });
-  const [diaActivo, setDiaActivo] = useState(0);
-  const [catalogo, setCatalogo] = useState<EjercicioSugerido[] | null>(null);
-  const [cargandoCatalogo, setCargandoCatalogo] = useState(false);
-  const [errorCatalogo, setErrorCatalogo] = useState(false);
-  const [reintentosCatalogo, setReintentosCatalogo] = useState(0);
-
-  const indiceValido = Math.min(Math.max(diaActivo, 0), Math.max(dias.fields.length - 1, 0));
-  const diaSeleccionado = dias.fields[indiceValido];
+  const { register, handleSubmit, formState: { errors } } = formulario;
 
   useEffect(() => {
     if (abierto) {
       formulario.reset(rutinaTarget ? valoresDeRutina(rutinaTarget) : valoresIniciales(fechaActualArgentina()));
-      setDiaActivo(0);
     }
   }, [abierto, rutinaTarget, formulario]);
-
-  useEffect(() => {
-    if (!abierto || catalogo !== null) return;
-
-    let activo = true;
-    setCargandoCatalogo(true);
-    setErrorCatalogo(false);
-
-    void cargarEjerciciosDataset()
-      .then((ejercicios) => {
-        if (activo) setCatalogo(ejercicios);
-      })
-      .catch(() => {
-        if (activo) setErrorCatalogo(true);
-      })
-      .finally(() => {
-        if (activo) setCargandoCatalogo(false);
-      });
-
-    return () => {
-      activo = false;
-    };
-  }, [abierto, catalogo, reintentosCatalogo]);
 
   const guardar = handleSubmit(async (valores) => {
     try {
       if (esEdicion && rutinaTarget) {
-        await actualizar.mutateAsync({
-          idRutina: rutinaTarget.id,
-          cuerpo: {
-            nombre: valores.nombre.trim(),
-            fecha_desde: valores.desde,
-            fecha_hasta: valores.hasta || null,
-            contenido: {
-              dias: valores.dias.map((dia) => ({
-                nombre: dia.nombre.trim(),
-                ejercicios: dia.ejercicios.map((ej) => ({
-                  nombre: ej.nombre.trim(),
-                  series: Number(ej.series.trim()),
-                  repeticiones: ej.repeticiones.trim(),
-                  notas: textoOpcional(ej.notas),
-                })),
-              })),
-            },
-            observaciones: textoOpcional(valores.observaciones),
-          },
-        });
+        await actualizar.mutateAsync({ idRutina: rutinaTarget.id, cuerpo: aActualizarRutinaBody(valores) });
         toast.success("Rutina actualizada.");
       } else {
         await crear.mutateAsync(aCrearRutinaBody(idAlumno, valores));
@@ -169,6 +115,9 @@ export function DialogoRutina({
         </DialogHeader>
 
         <form onSubmit={(e) => void guardar(e)} noValidate className={cn(CUERPO_MODAL, "flex flex-col gap-5 space-y-0")}>
+          {/* Al crearla, la rutina modelo de la que parte (opcional) */}
+          {!esEdicion && <SelectorDeRutinaModelo formulario={formulario} />}
+
           {/* Nombre de la rutina */}
           <div className={CAMPO_MODAL}>
             <label htmlFor="nombre-rutina" className="text-xs font-bold text-slate-800 dark:text-slate-200">
@@ -214,65 +163,7 @@ export function DialogoRutina({
             </div>
           </div>
 
-          {/* Días y ejercicios */}
-          <div className="space-y-3 pt-1">
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-              Días y ejercicios
-            </h3>
-
-            {/* Pestañas de días (según reg-de-ejercicios.png) */}
-            <div className="flex flex-wrap items-center gap-2">
-              {dias.fields.map((campo, idx) => {
-                const esActivo = idx === indiceValido;
-                return (
-                  <button
-                    key={campo.id}
-                    type="button"
-                    onClick={() => setDiaActivo(idx)}
-                    className={cn(
-                      "rounded-full px-3.5 py-1 text-xs transition-all cursor-pointer",
-                      esActivo
-                        ? "bg-slate-900 text-white font-bold shadow-2xs dark:bg-slate-100 dark:text-slate-900"
-                        : "border border-slate-200 bg-white text-slate-700 font-semibold hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200",
-                    )}
-                  >
-                    Día {idx + 1}
-                  </button>
-                );
-              })}
-
-              {dias.fields.length < MAXIMO_DIAS && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    const nuevoIndice = dias.fields.length;
-                    dias.append(diaVacio(nuevoIndice + 1));
-                    setDiaActivo(nuevoIndice);
-                  }}
-                  className="rounded-full border border-dashed border-slate-300 px-3 py-1 text-xs font-medium text-slate-600 hover:border-slate-400 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 cursor-pointer"
-                >
-                  + Día
-                </button>
-              )}
-            </div>
-
-            {diaSeleccionado && (
-              <EditorDiaRutina
-                key={diaSeleccionado.id}
-                formulario={formulario}
-                indiceDia={indiceValido}
-                puedeQuitar={dias.fields.length > 1}
-                onQuitar={() => {
-                  dias.remove(indiceValido);
-                  setDiaActivo(Math.max(0, indiceValido - 1));
-                }}
-                catalogo={catalogo}
-                cargandoCatalogo={cargandoCatalogo}
-                errorCatalogo={errorCatalogo}
-                onReintentarCatalogo={() => setReintentosCatalogo((intentos) => intentos + 1)}
-              />
-            )}
-          </div>
+          <EditorDiasRutina formulario={formulario} />
 
           {/* Observaciones */}
           <div className={cn(CAMPO_MODAL, "pt-1")}>

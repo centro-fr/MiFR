@@ -147,6 +147,7 @@ function ItemDeLaBarra({ item }: { item: ItemConEstado }) {
       </Link>
     );
   }
+  if (item.hijos && !item.to) return <GrupoDeLaBarra item={item} hijos={item.hijos} />;
   return (
     <Link
       to={item.to ?? "/app"}
@@ -162,6 +163,42 @@ function ItemDeLaBarra({ item }: { item: ItemConEstado }) {
       </span>
       {item.etiqueta}
     </Link>
+  );
+}
+
+// Un grupo sin pantalla propia (Rutinas de la profesora): en la barra abre sus opciones hacia arriba.
+function GrupoDeLaBarra({ item, hijos }: { item: ItemConEstado; hijos: NonNullable<ItemConEstado["hijos"]> }) {
+  const Icono = item.icono;
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button
+          type="button"
+          className={cn(
+            "flex h-13 flex-col items-center justify-end gap-1 text-xs",
+            item.esActivo ? "font-bold text-primary-dark dark:text-pink-300" : "font-semibold text-muted-foreground",
+          )}
+        >
+          <span className="flex h-7 items-center justify-center">
+            <Icono aria-hidden="true" className="size-5" strokeWidth={item.esActivo ? 2.4 : 2} />
+          </span>
+          {item.etiqueta}
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent side="top" align="center" className="min-w-44 rounded-xl p-1">
+        {hijos.map((hijo) => (
+          <DropdownMenuItem key={hijo.to} asChild>
+            <Link
+              to={hijo.to}
+              aria-current={hijo.esActivo ? "page" : undefined}
+              className={cn("min-h-11 rounded-lg px-3 text-sm", hijo.esActivo ? "font-bold text-primary-dark" : "font-semibold")}
+            >
+              {hijo.etiqueta}
+            </Link>
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 

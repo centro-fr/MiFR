@@ -194,6 +194,19 @@ export const router = createBrowserRouter([
         ],
       },
       {
+        // Los ejercicios propios del centro y las rutinas modelo: la propietaria (Centro) y las profesoras.
+        path: "ejercicios",
+        element: guardiaDeSeccion("ejercicios", "RUTINAS_EDITAR"),
+        children: [{ index: true, lazy: paginaPerezosa(() => import("@/features/rutinas/pages/ejercicios-page"), "EjerciciosPage") }],
+      },
+      {
+        path: "rutinas-modelo",
+        element: guardiaDeSeccion("rutinas-modelo", "RUTINAS_EDITAR"),
+        children: [
+          { index: true, lazy: paginaPerezosa(() => import("@/features/rutinas/pages/rutinas-modelo-page"), "RutinasModeloPage") },
+        ],
+      },
+      {
         path: "actividades",
         element: guardiaDeSeccion("actividades", "ACTIVIDADES_VER"),
         children: [

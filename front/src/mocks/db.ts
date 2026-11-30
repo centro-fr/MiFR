@@ -29,6 +29,12 @@ import {
   type RutinaMock,
 } from "@/mocks/data/rutinas";
 import {
+  ejerciciosSemilla,
+  rutinasModeloSemilla,
+  type EjercicioCentroMock,
+  type RutinaModeloMock,
+} from "@/mocks/data/ejercicios";
+import {
   ACTIVIDADES_SEMILLA,
   HORARIOS_SEMILLA,
   ID_USUARIO_SESION_INICIAL,
@@ -105,6 +111,9 @@ interface BaseMock {
   // US-27: rutinas y registros_progreso (cada uno con sus medidas_corporales).
   rutinas: RutinaMock[];
   registrosProgreso: RegistroProgresoMock[];
+  // Los ejercicios propios del centro y las rutinas modelo.
+  ejercicios: EjercicioCentroMock[];
+  rutinasModelo: RutinaModeloMock[];
   cambiosPlan: CambioPlanMock[];
   matriz: Record<RoleCode, string[]>;
   idUsuarioSesion: number | null;
@@ -177,6 +186,8 @@ export const db: BaseMock = {
   ],
   rutinas: rutinasSemilla(),
   registrosProgreso: registrosProgresoSemilla(),
+  ejercicios: ejerciciosSemilla(),
+  rutinasModelo: rutinasModeloSemilla(),
   cambiosPlan: [],
   matriz: matrizInicial(),
   // Sesión iniciada por defecto: entrar directo a /app/* funciona sin pasar por el login.
