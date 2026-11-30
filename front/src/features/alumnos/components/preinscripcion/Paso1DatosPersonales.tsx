@@ -274,7 +274,7 @@ export function Paso1DatosPersonales({
         <div className="p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/40 space-y-4 animate-in fade-in duration-200">
           <div className="flex items-center">
             <span className="text-sm font-bold text-slate-900 dark:text-slate-100">
-              Tutor (Es menor)
+              Tutor responsable
             </span>
           </div>
 
