@@ -579,9 +579,14 @@ export function erroresDeEdicion(datos: AlumnoFormData, { tieneTutor }: { tieneT
   return errores;
 }
 
-/** Solo lo que cambió, como aCuerpoEdicion, a partir de los campos del alta. */
+/**
+ * Solo lo que cambió, como aCuerpoEdicion, a partir de los campos del alta. Sin el apto presentado las
+ * observaciones no se muestran, así que quedan como estaban: guardar otro cambio no las borra.
+ */
 export function cuerpoDeEdicion(alumno: AlumnoDetalle, datos: AlumnoFormData, opciones: { soloContacto: boolean }): ActualizarAlumnoBody {
-  return aCuerpoEdicion(alumno, aValoresDeEdicion(datos), opciones);
+  const valores = aValoresDeEdicion(datos);
+  const observaciones = datos.apto_medico ? valores.observaciones : (alumno.observaciones ?? "");
+  return aCuerpoEdicion(alumno, { ...valores, observaciones }, opciones);
 }
 
 // ---------- Baja (US-08) ----------

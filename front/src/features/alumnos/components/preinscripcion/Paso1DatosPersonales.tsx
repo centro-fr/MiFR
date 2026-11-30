@@ -387,7 +387,7 @@ export function Paso1DatosPersonales({
         <MensajeError campo="direccion" errores={errores} />
       </div>
 
-      {/* 7. Apto médico: la fecha se pide solo si lo presentó */}
+      {/* 7. Apto médico: la fecha y las observaciones se piden solo si lo presentó */}
       <div className="space-y-4">
         <div className="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200/60 dark:border-slate-800">
           <Label htmlFor="apto-medico-toggle" className="text-xs sm:text-sm font-semibold cursor-pointer text-slate-800 dark:text-slate-200">
@@ -402,38 +402,40 @@ export function Paso1DatosPersonales({
         </div>
 
         {datos.apto_medico && (
-          <div className={CAMPO_MODAL}>
-            <Label htmlFor="fecha-apto" className="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200">
-              Fecha de emisión del apto <span className="text-destructive">*</span>
-            </Label>
-            <CampoFecha
-              id="fecha-apto"
-              etiquetaCalendario="Abrir calendario para la fecha de emisión del apto médico"
-              min={datos.fecha_nacimiento || undefined}
-              max={limitesFecha.max}
-              value={datos.fecha_apto_medico || ""}
-              onChange={(valor) => actualizarCampo("fecha_apto_medico", valor)}
-              {...propsDeCampo("fecha_apto_medico")}
-            />
-            <MensajeError campo="fecha_apto_medico" errores={errores} />
-          </div>
-        )}
+          <>
+            <div className={CAMPO_MODAL}>
+              <Label htmlFor="fecha-apto" className="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200">
+                Fecha de emisión del apto <span className="text-destructive">*</span>
+              </Label>
+              <CampoFecha
+                id="fecha-apto"
+                etiquetaCalendario="Abrir calendario para la fecha de emisión del apto médico"
+                min={datos.fecha_nacimiento || undefined}
+                max={limitesFecha.max}
+                value={datos.fecha_apto_medico || ""}
+                onChange={(valor) => actualizarCampo("fecha_apto_medico", valor)}
+                {...propsDeCampo("fecha_apto_medico")}
+              />
+              <MensajeError campo="fecha_apto_medico" errores={errores} />
+            </div>
 
-        <div className={CAMPO_MODAL}>
-          <Label htmlFor="observaciones" className="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200">
-            Observaciones o antecedentes médicos <span className="text-muted-foreground font-normal">(opcional)</span>
-          </Label>
-          <Textarea
-            id="observaciones"
-            rows={2}
-            placeholder="Lesiones previas, patologías, recomendaciones de entrenamiento..."
-            maxLength={500}
-            value={datos.observaciones || ""}
-            onChange={(e) => actualizarCampo("observaciones", e.target.value)}
-            {...propsDeCampo("observaciones")}
-          />
-          <MensajeError campo="observaciones" errores={errores} />
-        </div>
+            <div className={CAMPO_MODAL}>
+              <Label htmlFor="observaciones" className="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200">
+                Observaciones o antecedentes médicos <span className="text-muted-foreground font-normal">(opcional)</span>
+              </Label>
+              <Textarea
+                id="observaciones"
+                rows={2}
+                placeholder="Lesiones previas, patologías, recomendaciones de entrenamiento..."
+                maxLength={500}
+                value={datos.observaciones || ""}
+                onChange={(e) => actualizarCampo("observaciones", e.target.value)}
+                {...propsDeCampo("observaciones")}
+              />
+              <MensajeError campo="observaciones" errores={errores} />
+            </div>
+          </>
+        )}
       </div>
     </div>
   );

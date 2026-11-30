@@ -26,16 +26,17 @@ describe("Paso1DatosPersonales", () => {
     expect(screen.getByLabelText(/Dirección/)).toBeInTheDocument();
     expect(screen.getByText("Dirección").parentElement).toHaveTextContent("Dirección (opcional)");
     expect(screen.getByRole("switch", { name: /Apto médico \(opcional\)/ })).toBeInTheDocument();
-    expect(screen.getByLabelText(/Observaciones o antecedentes médicos/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Dirección y salud/ })).not.toBeInTheDocument();
   });
 
-  it("pide la fecha de emisión solo cuando se marca el apto médico", () => {
+  it("pide la fecha de emisión y las observaciones solo cuando se marca el apto médico", () => {
     render(<PasoConEstado />);
     expect(screen.queryByText(/Fecha de emisión del apto/)).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/Observaciones o antecedentes médicos/)).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("switch", { name: /Apto médico/ }));
 
     expect(screen.getByText(/Fecha de emisión del apto/)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Observaciones o antecedentes médicos/)).toBeInTheDocument();
   });
 });

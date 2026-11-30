@@ -358,7 +358,7 @@ export function usePreinscripcion({
         cont_emerg_telefono: datosAlumno.cont_emerg_telefono.trim(),
         apto_medico: datosAlumno.apto_medico,
         fecha_apto_medico: (datosAlumno.apto_medico && datosAlumno.fecha_apto_medico?.trim()) || null,
-        observaciones: datosAlumno.observaciones?.trim() || null,
+        observaciones: (datosAlumno.apto_medico && datosAlumno.observaciones?.trim()) || null,
         tutor:
           menorDeEdad &&
             datosAlumno.tutor?.nombre &&

@@ -183,4 +183,25 @@ describe("AlumnoEdicionForm", () => {
 
     expect(mutate).toHaveBeenCalledWith({ observaciones: "Rodilla" }, expect.anything());
   });
+
+  it("oculta las observaciones sin el apto médico y, al guardar otro cambio, las conserva", () => {
+    const alumno = { ...crearAlumno(), apto_medico: false, fecha_apto_medico: null };
+    renderFormulario(formulario(true, alumno));
+
+    expect(screen.queryByLabelText("Observaciones o antecedentes médicos (opcional)")).not.toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText("Teléfono (opcional)"), { target: { value: "1155550199" } });
+    guardar();
+
+    expect(mutate).toHaveBeenCalledWith({ telefono: "1155550199" }, expect.anything());
+  });
+
+  it("muestra las observaciones al marcar el apto médico", () => {
+    const alumno = { ...crearAlumno(), apto_medico: false, fecha_apto_medico: null };
+    renderFormulario(formulario(true, alumno));
+
+    fireEvent.click(screen.getByRole("switch", { name: "Apto médico (opcional)" }));
+
+    expect(screen.getByLabelText("Observaciones o antecedentes médicos (opcional)")).toBeInTheDocument();
+  });
 });
