@@ -864,7 +864,7 @@ async function cargarClase(
       id_clase: clase.id_clase,
       id_alumno: inscripcion.id_alumno,
       id_inscripcion: inscripcion.id_inscripcion,
-      asistio: asistio(inscripcion, dia, ultimasClases, azar),
+      asistio: asistio(inscripcion, dia, hoy, ultimasClases, azar),
       fecha_registro: instante(dia, horario.hora, enteroAlAzar(azar, 3, 15)),
       id_usuario_registra: registra,
     })),
@@ -874,10 +874,15 @@ async function cargarClase(
 function asistio(
   inscripcion: InscripcionCargada,
   dia: Date,
+  hoy: Date,
   ultimasClases: Map<number, Set<number>>,
   azar: Azar,
 ): boolean {
   if (ultimasClases.get(inscripcion.id_inscripcion)?.has(dia.getTime())) return false;
+  const { pausa } = inscripcion.alumno;
+  if (pausa && dia >= sumarDias(hoy, -pausa.desdeHaceDias) && dia < sumarDias(hoy, -pausa.hastaHaceDias)) {
+    return false;
+  }
   return azar() < inscripcion.alumno.asistencia;
 }
 
