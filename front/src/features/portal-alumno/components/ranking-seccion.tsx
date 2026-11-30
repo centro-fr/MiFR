@@ -46,13 +46,22 @@ function FilaRanking({ fila, resaltarBaja, etiquetaPropia }: { fila: FilaDelRank
   const nombre = `${fila.nombre} ${fila.apellido}`;
   const baja = resaltarBaja && porcentaje(fila) < 60;
   return (
-    <li aria-current={fila.es_propia || undefined} className={cn(FILA, "flex items-center gap-3 px-3.5 py-2.5", fila.es_propia && "bg-primary/8")}>
+    <li
+      aria-current={fila.es_propia || undefined}
+      className={cn(
+        FILA,
+        "flex items-center gap-3 px-3.5 py-2.5",
+        fila.es_propia && "bg-pink-100/70 shadow-[inset_4px_0_0_var(--primary)] dark:bg-primary/15",
+      )}
+    >
       <Puesto posicion={fila.posicion} />
       <AvatarIniciales nombre={nombre} tamano="chico" />
-      <span className={cn("min-w-0 flex-1 truncate", fila.es_propia ? "font-bold" : "font-semibold")}>
-        {nombre}
-        {fila.es_propia && etiquetaPropia && ` (${etiquetaPropia})`}
-      </span>
+      <span className={cn("min-w-0 flex-1 truncate", fila.es_propia ? "font-extrabold" : "font-semibold")}>{nombre}</span>
+      {fila.es_propia && etiquetaPropia && (
+        <span className="shrink-0 rounded-full bg-primary px-2 py-0.5 text-xs font-bold text-white first-letter:uppercase">
+          {etiquetaPropia}
+        </span>
+      )}
       <span className={cn("font-bold tabular-nums", baja && "text-red-700 dark:text-red-400")}>{porcentaje(fila)}%</span>
     </li>
   );
@@ -205,14 +214,11 @@ export interface AlumnoVisto {
   propio: boolean;
 }
 
+// El puesto propio ya se ve marcado en la tabla: el subtítulo solo avisa cuando no está.
 function subtitulo(ranking: RankingAsistencia | undefined, alumno: AlumnoVisto | undefined): string | undefined {
   if (!alumno) return "Asistencia de tus alumnos";
-  if (!ranking) return undefined;
-  const propia = ranking.propias[0];
-  if (alumno.propio) {
-    return propia ? `Vas ${propia.posicion}.º con ${porcentaje(propia)}% de asistencia` : "Todavía no entrás en el ranking";
-  }
-  return propia ? `${alumno.nombre} va ${propia.posicion}.º con ${porcentaje(propia)}% de asistencia` : `${alumno.nombre} todavía no entra en el ranking`;
+  if (!ranking || ranking.propias.length > 0) return undefined;
+  return alumno.propio ? "Todavía no entrás en el ranking" : `${alumno.nombre} todavía no entra en el ranking`;
 }
 
 /**
@@ -305,7 +311,7 @@ export function RankingSeccion({ alumno }: { alumno?: AlumnoVisto }) {
       ) : ranking.datos.length === 0 ? (
         <AvisoVacio>Todavía no hay ranking: se necesitan al menos {ranking.minimo_clases} clases previstas en el período.</AvisoVacio>
       ) : vistaAmplia ? (
-        <TablaRanking ranking={ranking} conCriterio={false} etiquetaPropia={etiquetaPropia} />
+        <TablaRanking key={`${tipoRanking}-${mes}-${anio}`} ranking={ranking} conCriterio={false} etiquetaPropia={etiquetaPropia} />
       ) : (
         <ListaRanking ranking={ranking} esProfesora={esProfesora} etiquetaPropia={etiquetaPropia} />
       )}

@@ -64,6 +64,53 @@ function aTabla(ranking: RankingAsistencia, detalle: string): TablaExportable {
  * La tabla del ranking: la usa este reporte y, sola, la sección Ranking de profesora y alumno en escritorio.
  * `conCriterio`: el criterio de quién entra es para la propietaria; a los demás no se les muestra.
  */
+// La fila de quien mira (el alumno, o el menor que eligió el tutor) tiene que encontrarse de un vistazo.
+const FILA_PROPIA = "bg-pink-100/70 shadow-[inset_4px_0_0_var(--primary)] dark:bg-primary/15";
+
+function EtiquetaPropia({ texto }: { texto: string }) {
+  return (
+    <span className="ml-2 rounded-full bg-primary px-2 py-0.5 text-xs font-bold text-white first-letter:uppercase">{texto}</span>
+  );
+}
+
+type FilaRankingTabla = RankingAsistencia["datos"][number];
+
+function FilaDeLaTabla({ fila, etiquetaPropia }: { fila: FilaRankingTabla; etiquetaPropia: string | null }) {
+  return (
+    <tr
+      aria-current={fila.es_propia || undefined}
+      className={cn(fila.posicion <= 3 && "bg-amber-50/40 dark:bg-amber-400/5", fila.es_propia && FILA_PROPIA)}
+    >
+      <td className={TD}>
+        <MedallaPuesto posicion={fila.posicion} tamanio="chico" />
+      </td>
+      <th scope="row" className={`${TD} text-left font-normal`}>
+        {/* Como en el diseño: las insignias de cada alumno al lado de su nombre. */}
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+          <span className={cn("whitespace-nowrap text-slate-900 dark:text-white", fila.es_propia ? "font-extrabold" : "font-semibold")}>
+            {fila.nombre} {fila.apellido}
+            {fila.es_propia && etiquetaPropia && <EtiquetaPropia texto={etiquetaPropia} />}
+          </span>
+          <ListaInsignias insignias={fila.insignias} tamano={22} className="gap-1" />
+        </div>
+      </th>
+      <td className={`${TD_NUMERO} text-slate-700 dark:text-slate-300`}>{clases(fila)}</td>
+      <td className={TD_NUMERO}>
+        <BarraPorcentaje valor={fila.porcentaje_asistencia} texto={formatearPorcentaje(fila.porcentaje_asistencia)} />
+      </td>
+      <td className={`${TD_NUMERO} text-slate-700 dark:text-slate-300`}>{racha(fila)}</td>
+    </tr>
+  );
+}
+
+const TAMANO_PAGINA = 10;
+
+/** Abre en la página donde está la fila propia: sin eso, quien va 23.º no se encontraba en la tabla. */
+function paginaDeLaFilaPropia(ranking: RankingAsistencia): number {
+  const indice = ranking.datos.findIndex((fila) => fila.es_propia);
+  return indice === -1 ? 0 : Math.floor(indice / TAMANO_PAGINA);
+}
+
 export function TablaRanking({
   ranking,
   conCriterio = true,
@@ -74,8 +121,10 @@ export function TablaRanking({
   /** Al lado del nombre de la fila propia; null para resaltarla sin texto (el tutor mirando a un menor). */
   etiquetaPropia?: string | null;
 }) {
-  const [pagina, setPagina] = useState(0);
-  const TAMANO_PAGINA = 10;
+  const [pagina, setPagina] = useState(() => paginaDeLaFilaPropia(ranking));
+  // Si el puesto propio no vino entre los datos, se agrega al final, como en la lista del celular.
+  const propia = ranking.propias[0];
+  const propiaFuera = propia && !ranking.datos.some((fila) => fila.id_alumno === propia.id_alumno);
   const total = ranking.datos.length;
   const paginas = Math.max(1, Math.ceil(total / TAMANO_PAGINA));
   const rangoInicio = total > 0 ? pagina * TAMANO_PAGINA + 1 : 0;
@@ -101,31 +150,9 @@ export function TablaRanking({
           </thead>
           <tbody>
             {datosPaginados.map((fila) => (
-              <tr
-                key={fila.id_alumno}
-                aria-current={fila.es_propia || undefined}
-                className={cn(fila.posicion <= 3 && "bg-amber-50/40 dark:bg-amber-400/5", fila.es_propia && "bg-pink-50 dark:bg-primary/10")}
-              >
-                <td className={TD}>
-                  <MedallaPuesto posicion={fila.posicion} tamanio="chico" />
-                </td>
-                <th scope="row" className={`${TD} text-left font-normal`}>
-                  {/* Como en el diseño: las insignias de cada alumno al lado de su nombre. */}
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-                    <span className="font-semibold whitespace-nowrap text-slate-900 dark:text-white">
-                      {fila.nombre} {fila.apellido}
-                      {fila.es_propia && etiquetaPropia && ` (${etiquetaPropia})`}
-                    </span>
-                    <ListaInsignias insignias={fila.insignias} tamano={22} className="gap-1" />
-                  </div>
-                </th>
-                <td className={`${TD_NUMERO} text-slate-700 dark:text-slate-300`}>{clases(fila)}</td>
-                <td className={TD_NUMERO}>
-                  <BarraPorcentaje valor={fila.porcentaje_asistencia} texto={formatearPorcentaje(fila.porcentaje_asistencia)} />
-                </td>
-                <td className={`${TD_NUMERO} text-slate-700 dark:text-slate-300`}>{racha(fila)}</td>
-              </tr>
+              <FilaDeLaTabla key={fila.id_alumno} fila={fila} etiquetaPropia={etiquetaPropia} />
             ))}
+            {propiaFuera && <FilaDeLaTabla fila={{ ...propia, es_propia: true }} etiquetaPropia={etiquetaPropia} />}
           </tbody>
         </table>
       </div>
