@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { EDAD_MAXIMA_ALUMNO, EDAD_MINIMA_ALUMNO, obtenerLimitesFechaNacimiento } from "../utils/edad";
+import type { AlumnoFormData } from "./alumno.schema";
 
 export { obtenerLimitesFechaNacimiento };
 
@@ -520,6 +521,67 @@ export function aCuerpoEdicion(alumno: AlumnoDetalle, valores: EdicionAlumnoValo
     (campo) => despues[campo] !== undefined && despues[campo] !== antes[campo] && (!soloContacto || CAMPOS_DE_CONTACTO.includes(campo)),
   );
   return Object.fromEntries(campos.map((campo) => [campo, despues[campo]]));
+}
+
+// ---------- La edición con los campos del alta ----------
+// La ficha se edita con los mismos campos que la pre-inscripción (Paso1DatosPersonales), que trabajan con
+// AlumnoFormData. Las reglas siguen siendo las de la edición (crearEdicionAlumnoSchema), que difieren del
+// alta: el DNI puede no estar cargado y el tutor no se cambia desde acá.
+
+/** Los datos de la ficha con la forma del formulario de alta. */
+export function datosDeEdicion(alumno: AlumnoDetalle): AlumnoFormData {
+  const { usuario } = alumno;
+  return {
+    nombre: usuario.nombre,
+    apellido: usuario.apellido,
+    dni: usuario.dni ?? "",
+    email: usuario.email ?? "",
+    fecha_nacimiento: usuario.fecha_nacimiento,
+    telefono: usuario.telefono ?? "",
+    direccion: usuario.direccion ?? "",
+    cont_emerg_nombre: alumno.cont_emerg_nombre ?? "",
+    cont_emerg_telefono: alumno.cont_emerg_telefono ?? "",
+    apto_medico: alumno.apto_medico,
+    fecha_apto_medico: alumno.fecha_apto_medico ?? "",
+    observaciones: alumno.observaciones ?? "",
+  };
+}
+
+// Sin el apto presentado la fecha no viaja: el switch del alta la deja escrita aunque se apague.
+function aValoresDeEdicion(datos: AlumnoFormData): EdicionAlumnoValores {
+  return {
+    usuario: {
+      nombre: datos.nombre,
+      apellido: datos.apellido,
+      dni: datos.dni ?? "",
+      fecha_nacimiento: datos.fecha_nacimiento,
+      telefono: datos.telefono ?? "",
+      email: datos.email ?? "",
+      direccion: datos.direccion ?? "",
+    },
+    cont_emerg_nombre: datos.cont_emerg_nombre ?? "",
+    cont_emerg_telefono: datos.cont_emerg_telefono ?? "",
+    apto_medico: datos.apto_medico,
+    fecha_apto_medico: datos.apto_medico ? datos.fecha_apto_medico || null : null,
+    observaciones: datos.observaciones ?? "",
+  };
+}
+
+/** Un mensaje por campo, con los nombres de AlumnoFormData ("nombre", no "usuario.nombre"). */
+export function erroresDeEdicion(datos: AlumnoFormData, { tieneTutor }: { tieneTutor: boolean }): Record<string, string> {
+  const resultado = crearEdicionAlumnoSchema({ tieneTutor }).safeParse(aValoresDeEdicion(datos));
+  if (resultado.success) return {};
+  const errores: Record<string, string> = {};
+  for (const issue of resultado.error.issues) {
+    const campo = (issue.path[0] === "usuario" ? issue.path.slice(1) : issue.path).join(".");
+    errores[campo] ??= issue.message;
+  }
+  return errores;
+}
+
+/** Solo lo que cambió, como aCuerpoEdicion, a partir de los campos del alta. */
+export function cuerpoDeEdicion(alumno: AlumnoDetalle, datos: AlumnoFormData, opciones: { soloContacto: boolean }): ActualizarAlumnoBody {
+  return aCuerpoEdicion(alumno, aValoresDeEdicion(datos), opciones);
 }
 
 // ---------- Baja (US-08) ----------

@@ -24,6 +24,14 @@ function MensajeError({ campo, errores }: { campo: string; errores: Record<strin
   );
 }
 
+/** El tutor que ya tiene el alumno: en la edición se muestra, pero sus datos son de su propia cuenta. */
+export interface TutorExistente {
+  nombre: string;
+  apellido: string;
+  telefono: string | null;
+  email: string | null;
+}
+
 interface Paso1DatosPersonalesProps {
   datos: AlumnoFormData;
   onChange: (nuevosDatos: AlumnoFormData) => void;
@@ -31,6 +39,41 @@ interface Paso1DatosPersonalesProps {
   onRevisarCampo: (campo: string) => void;
   edadCalculada: number | null;
   menorDeEdad: boolean;
+  /**
+   * La edición de la ficha usa los mismos campos que el alta. Ahí el tutor no se carga (se muestra el que
+   * tiene) y el DNI y el contacto de emergencia pueden haber quedado sin cargar.
+   */
+  modo?: "alta" | "edicion";
+  tutorExistente?: TutorExistente | null;
+  /** La profesora edita solo el contacto y las observaciones: el resto se ve, bloqueado. */
+  soloContacto?: boolean;
+}
+
+// Los datos que la profesora no puede cambiar (PATCH /alumnos/:id responde 403 si los manda).
+const CAMPOS_PERSONALES = new Set(["nombre", "apellido", "dni", "fecha_nacimiento", "email", "fecha_apto_medico"]);
+
+function Obligatorio() {
+  return <span className="text-destructive">*</span>;
+}
+
+function Opcional() {
+  return <span className="text-muted-foreground font-normal">(opcional)</span>;
+}
+
+function ResumenDelTutor({ tutor }: { tutor: TutorExistente }) {
+  const contacto = [tutor.telefono, tutor.email].filter(Boolean).join(" · ");
+  return (
+    <div className="p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/40 space-y-1">
+      <p className="text-sm font-bold text-slate-900 dark:text-slate-100">Tutor responsable</p>
+      <p className="text-sm text-slate-700 dark:text-slate-300">
+        {tutor.nombre} {tutor.apellido}
+        {contacto && ` · ${contacto}`}
+      </p>
+      <p className="text-xs text-slate-500 dark:text-slate-400">
+        Los datos del tutor son los de su propia cuenta: no se editan desde la ficha del alumno.
+      </p>
+    </div>
+  );
 }
 
 export function Paso1DatosPersonales({
@@ -39,11 +82,16 @@ export function Paso1DatosPersonales({
   errores,
   onRevisarCampo,
   menorDeEdad,
+  modo = "alta",
+  tutorExistente = null,
+  soloContacto = false,
 }: Paso1DatosPersonalesProps) {
   const limitesFecha = obtenerLimitesFechaNacimiento();
+  const esAlta = modo === "alta";
 
   const propsDeCampo = (campo: string, className?: string) => ({
     onBlur: () => onRevisarCampo(campo),
+    disabled: soloContacto && CAMPOS_PERSONALES.has(campo) ? true : undefined,
     "aria-invalid": errores[campo] ? true : undefined,
     "aria-describedby": errores[campo] ? idDelError(campo) : undefined,
     className: cn(
@@ -114,7 +162,7 @@ export function Paso1DatosPersonales({
       <div className={FILA_DE_CAMPOS_MODAL}>
         <div className={CAMPO_MODAL}>
           <Label htmlFor="alumno-dni" className="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200">
-            DNI <span className="text-destructive">*</span>
+            DNI {esAlta ? <Obligatorio /> : <Opcional />}
           </Label>
           <Input
             id="alumno-dni"
@@ -191,7 +239,7 @@ export function Paso1DatosPersonales({
       <div className={FILA_DE_CAMPOS_MODAL}>
         <div className={CAMPO_MODAL}>
           <Label htmlFor="cont-emerg-nombre" className="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200">
-            Contacto de emergencia <span className="text-destructive">*</span>
+            Contacto de emergencia {esAlta ? <Obligatorio /> : <Opcional />}
           </Label>
           <Input
             id="cont-emerg-nombre"
@@ -205,7 +253,7 @@ export function Paso1DatosPersonales({
 
         <div className={CAMPO_MODAL}>
           <Label htmlFor="cont-emerg-telefono" className="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200">
-            Teléfono de emergencia <span className="text-destructive">*</span>
+            Teléfono de emergencia {esAlta ? <Obligatorio /> : <Opcional />}
           </Label>
           <Input
             id="cont-emerg-telefono"
@@ -220,8 +268,9 @@ export function Paso1DatosPersonales({
         </div>
       </div>
 
-      {/* 5. TUTOR (ES MENOR) - Solo aparece si es menor el alumno */}
-      {menorDeEdad && (
+      {/* 5. TUTOR: en el alta se carga si es menor; en la edición se muestra el que ya tiene */}
+      {!esAlta && tutorExistente && <ResumenDelTutor tutor={tutorExistente} />}
+      {esAlta && menorDeEdad && (
         <div className="p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/40 space-y-4 animate-in fade-in duration-200">
           <div className="flex items-center">
             <span className="text-sm font-bold text-slate-900 dark:text-slate-100">
@@ -331,6 +380,7 @@ export function Paso1DatosPersonales({
           </Label>
           <Switch
             id="apto-medico-toggle"
+            disabled={soloContacto}
             checked={datos.apto_medico}
             onCheckedChange={(checked) => actualizarCampo("apto_medico", checked)}
           />

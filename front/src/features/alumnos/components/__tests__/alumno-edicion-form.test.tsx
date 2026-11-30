@@ -1,12 +1,14 @@
 import type { ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AlumnoEdicionForm } from "../alumno-edicion-form";
 import type { AlumnoDetalle } from "../../schemas/alumno";
 
+const mutate = vi.fn();
+
 vi.mock("../../hooks/use-alumnos", () => ({
-  useActualizarAlumno: () => ({ mutate: vi.fn(), isPending: false }),
+  useActualizarAlumno: () => ({ mutate, isPending: false }),
 }));
 
 function crearAlumno(): AlumnoDetalle {
@@ -46,10 +48,10 @@ function renderFormulario(children: ReactNode) {
   return render(<QueryClientProvider client={queryClient}>{children}</QueryClientProvider>);
 }
 
-function formulario(esPropietaria = true) {
+function formulario(esPropietaria = true, alumno = crearAlumno()) {
   return (
     <AlumnoEdicionForm
-      alumno={crearAlumno()}
+      alumno={alumno}
       esPropietaria={esPropietaria}
       onCancelar={vi.fn()}
       onGuardado={vi.fn()}
@@ -57,100 +59,128 @@ function formulario(esPropietaria = true) {
   );
 }
 
+function guardar() {
+  fireEvent.click(screen.getByRole("button", { name: "Guardar cambios" }));
+}
+
 describe("AlumnoEdicionForm", () => {
+  beforeEach(() => mutate.mockReset());
+
+  it("usa los mismos campos que el alta, con los datos de la ficha", () => {
+    renderFormulario(formulario());
+
+    expect(screen.getByLabelText("Nombre *")).toHaveValue("Camila");
+    expect(screen.getByLabelText("Apellido *")).toHaveValue("Pérez");
+    expect(screen.getByLabelText("DNI (opcional)")).toHaveValue("35123456");
+    expect(screen.getByLabelText("Email *")).toHaveValue("camila.perez@example.com");
+    expect(screen.getByLabelText("Dirección (opcional)")).toHaveValue("Av. San Martín 123");
+    expect(screen.getByLabelText("Contacto de emergencia (opcional)")).toHaveValue("Sofía Pérez");
+    expect(screen.getByRole("switch", { name: "Apto médico (opcional)" })).toBeChecked();
+    expect(screen.getByLabelText("Observaciones o antecedentes médicos (opcional)")).toHaveValue("Prefiere clases por la tarde.");
+  });
+
   it("expone límites de nacimiento y valida nombres sin permitir dígitos", async () => {
     renderFormulario(formulario());
 
-    const nombre = screen.getByLabelText("Nombre *");
     const nacimiento = screen.getByLabelText("Fecha de nacimiento *");
-    expect(screen.getByText("Datos personales").closest("section")).toHaveClass("dark:bg-slate-800");
-    expect(screen.getByRole("button", { name: "Guardar cambios" })).toHaveClass("bg-[#BC1266]");
     expect(nacimiento).toHaveAttribute("max");
     expect(nacimiento).toHaveAttribute("min");
 
-    fireEvent.change(nombre, { target: { value: "Camila2" } });
-    fireEvent.click(screen.getByRole("button", { name: "Guardar cambios" }));
+    fireEvent.change(screen.getByLabelText("Nombre *"), { target: { value: "Camila2" } });
+    guardar();
 
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Usá solo letras, espacios, apóstrofes, puntos o guiones",
-    );
+    expect(await screen.findByRole("alert")).toHaveTextContent("Usá solo letras, espacios, apóstrofes, puntos o guiones");
+    expect(mutate).not.toHaveBeenCalled();
   });
 
   it("exige un tutor asociado si la fecha de nacimiento pasa a ser menor de edad", async () => {
     renderFormulario(formulario());
 
-    fireEvent.change(screen.getByLabelText("Fecha de nacimiento *"), {
-      target: { value: "2012-08-22" },
-    });
-    fireEvent.click(screen.getByRole("button", { name: "Guardar cambios" }));
+    fireEvent.change(screen.getByLabelText("Fecha de nacimiento *"), { target: { value: "2012-08-22" } });
+    guardar();
 
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Un alumno menor de 18 años necesita un tutor responsable",
-    );
+    expect(await screen.findByRole("alert")).toHaveTextContent("Un alumno menor de 18 años necesita un tutor responsable");
+    expect(screen.queryByLabelText("Email *")).not.toBeInTheDocument();
   });
 
   it("marca como inválido un nombre de contacto de emergencia que contiene números", async () => {
     renderFormulario(formulario());
 
-    const contactoEmergencia = screen.getByLabelText("Contacto de emergencia");
+    const contactoEmergencia = screen.getByLabelText("Contacto de emergencia (opcional)");
     fireEvent.change(contactoEmergencia, { target: { value: "Sofía 2" } });
-    fireEvent.click(screen.getByRole("button", { name: "Guardar cambios" }));
+    guardar();
 
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Usá solo letras, espacios, apóstrofes, puntos o guiones",
-    );
+    expect(await screen.findByRole("alert")).toHaveTextContent("Usá solo letras, espacios, apóstrofes, puntos o guiones");
     expect(contactoEmergencia).toHaveAttribute("aria-invalid", "true");
   });
 
-  it("valida teléfonos y evita seleccionar una fecha futura para el apto médico", async () => {
+  it("valida el teléfono de emergencia y que el apto no tenga fecha futura", async () => {
     renderFormulario(formulario());
 
-    const fechaApto = screen.getByLabelText("Fecha del apto médico");
-    const limiteFecha = new Date();
-    const fechaMaxima = [
-      limiteFecha.getFullYear().toString().padStart(4, "0"),
-      (limiteFecha.getMonth() + 1).toString().padStart(2, "0"),
-      limiteFecha.getDate().toString().padStart(2, "0"),
-    ].join("-");
-    expect(fechaApto).toHaveAttribute("max", fechaMaxima);
+    const fechaApto = screen.getByLabelText("Fecha de emisión del apto *");
     expect(fechaApto).toHaveAttribute("min", crearAlumno().usuario.fecha_nacimiento);
 
-    const telefonoEmergencia = screen.getByLabelText("Teléfono de emergencia");
-    fireEvent.change(telefonoEmergencia, { target: { value: "llamar al 5555" } });
-    fireEvent.click(screen.getByRole("button", { name: "Guardar cambios" }));
-
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Ingresá un teléfono válido con entre 7 y 15 dígitos",
-    );
+    const telefonoEmergencia = screen.getByLabelText("Teléfono de emergencia (opcional)");
+    fireEvent.change(telefonoEmergencia, { target: { value: "5555" } });
+    guardar();
+    expect(await screen.findByRole("alert")).toHaveTextContent("Ingresá un teléfono válido con entre 7 y 15 dígitos");
 
     fireEvent.change(telefonoEmergencia, { target: { value: "" } });
-    const fechaFutura = new Date();
-    fechaFutura.setDate(fechaFutura.getDate() + 1);
-    const valorFechaFutura = [
-      fechaFutura.getFullYear().toString().padStart(4, "0"),
-      (fechaFutura.getMonth() + 1).toString().padStart(2, "0"),
-      fechaFutura.getDate().toString().padStart(2, "0"),
-    ].join("-");
-    fireEvent.change(fechaApto, { target: { value: valorFechaFutura } });
-    fireEvent.click(screen.getByRole("button", { name: "Guardar cambios" }));
+    const manana = new Date();
+    manana.setDate(manana.getDate() + 1);
+    const valorManana = [manana.getFullYear(), String(manana.getMonth() + 1).padStart(2, "0"), String(manana.getDate()).padStart(2, "0")].join("-");
+    fireEvent.change(fechaApto, { target: { value: valorManana } });
+    guardar();
 
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "La fecha del apto médico no puede ser futura",
-    );
+    expect(await screen.findByRole("alert")).toHaveTextContent("La fecha del apto médico no puede ser futura");
   });
 
-  it("elimina la fecha del apto médico al desmarcar su presentación", () => {
+  it("al apagar el apto médico oculta la fecha y la manda borrada", () => {
     renderFormulario(formulario());
-    fireEvent.click(screen.getByLabelText("Apto médico presentado"));
 
-    expect(screen.queryByLabelText("Fecha del apto médico")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("switch", { name: "Apto médico (opcional)" }));
+    expect(screen.queryByLabelText("Fecha de emisión del apto *")).not.toBeInTheDocument();
+    guardar();
+
+    expect(mutate).toHaveBeenCalledWith({ apto_medico: false, fecha_apto_medico: null }, expect.anything());
   });
 
-  it("no permite editar datos personales ni ver cuotas a una profesora", () => {
+  it("manda solo lo que cambió", () => {
+    renderFormulario(formulario());
+
+    fireEvent.change(screen.getByLabelText("Dirección (opcional)"), { target: { value: "Belgrano 450" } });
+    guardar();
+
+    expect(mutate).toHaveBeenCalledWith({ direccion: "Belgrano 450" }, expect.anything());
+  });
+
+  it("muestra el tutor del menor sin pedir cargarlo de nuevo", () => {
+    const alumno = crearAlumno();
+    alumno.usuario.fecha_nacimiento = "2014-03-10";
+    alumno.usuario.email = null;
+    alumno.tutor = { nombre: "Paula", apellido: "Pérez", dni: null, telefono: "3515556677", email: "paula@example.com" };
+    renderFormulario(formulario(true, alumno));
+
+    expect(screen.getByText("Tutor responsable")).toBeInTheDocument();
+    expect(screen.getByText(/Paula Pérez/)).toBeInTheDocument();
+    expect(screen.queryByLabelText("Email *")).not.toBeInTheDocument();
+    expect(document.getElementById("tutor-nombre")).toBeNull();
+  });
+
+  it("a la profesora le deja editar solo el contacto y las observaciones", () => {
     renderFormulario(formulario(false));
 
-    expect(screen.queryByLabelText("Nombre *")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Nombre *")).toBeDisabled();
+    expect(screen.getByLabelText("DNI (opcional)")).toBeDisabled();
+    expect(screen.getByLabelText("Email *")).toBeDisabled();
+    expect(screen.getByRole("switch", { name: "Apto médico (opcional)" })).toBeDisabled();
+    expect(screen.getByLabelText("Teléfono (opcional)")).toBeEnabled();
+    expect(screen.getByLabelText("Observaciones o antecedentes médicos (opcional)")).toBeEnabled();
     expect(screen.queryByText("Plan y horarios")).not.toBeInTheDocument();
-    expect(screen.getByLabelText("Observaciones")).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText("Observaciones o antecedentes médicos (opcional)"), { target: { value: "Rodilla" } });
+    guardar();
+
+    expect(mutate).toHaveBeenCalledWith({ observaciones: "Rodilla" }, expect.anything());
   });
 });
