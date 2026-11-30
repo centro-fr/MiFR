@@ -16,7 +16,7 @@ interface Props {
 
 // Mismo formato que la tabla del listado de alumnos: encabezado chico en gris, filas separadas por una
 // línea y el avatar rosa con iniciales.
-const NUMERO = "px-4 py-3.5 tabular-nums whitespace-nowrap";
+const NUMERO = "px-4 py-3.5 tabular-nums whitespace-nowrap font-semibold text-slate-700 dark:text-slate-200";
 
 function Avatar({ liquidacion }: { liquidacion: LiquidacionResumen }) {
   return (
@@ -105,7 +105,7 @@ export function TablaHonorarios({ liquidaciones, onVerDetalle, onAbonar }: Props
               const { desglose } = liquidacion;
               return (
                 <tr key={liquidacion.id} className="transition-colors hover:bg-pink-50/40 dark:hover:bg-slate-800/60">
-                  <td className="px-6 py-3.5">
+                  <td className="px-6 py-3.5 font-semibold">
                     <div className="flex items-center gap-3">
                       <Avatar liquidacion={liquidacion} />
                       <span className="text-sm font-bold whitespace-nowrap text-slate-900 dark:text-white">{nombreCompleto(liquidacion.profesora)}</span>
@@ -113,14 +113,14 @@ export function TablaHonorarios({ liquidaciones, onVerDetalle, onAbonar }: Props
                   </td>
                   <td className={cn(NUMERO, "font-medium text-slate-600 dark:text-slate-300")}>{desglose ? desglose.cantidadAlumnos : "—"}</td>
                   <td className={cn(NUMERO, "font-medium text-slate-700 dark:text-slate-200")}>{desglose ? formatearPrecio(desglose.subtotalAlumnos) : "—"}</td>
-                  <td className={cn(NUMERO, "font-medium", desglose ? colorDelAjuste(desglose.subtotalSuplencias) : "text-muted-foreground")}>
+                  <td className={cn(NUMERO, "font-semibold", desglose ? colorDelAjuste(desglose.subtotalSuplencias) : "text-muted-foreground")}>
                     {desglose ? formatearAjuste(desglose.subtotalSuplencias) : "—"}
                   </td>
                   <td className={cn(NUMERO, "font-bold text-slate-900 dark:text-white")}>{formatearPrecio(liquidacion.montoTotal)}</td>
-                  <td className="px-4 py-3.5">
+                  <td className="px-4 py-3.5 font-semibold">
                     <BadgeEstadoLiquidacion estado={liquidacion.estado} />
                   </td>
-                  <td className="px-6 py-3.5">
+                  <td className="px-6 py-3.5 font-semibold">
                     <Acciones liquidacion={liquidacion} onVerDetalle={onVerDetalle} onAbonar={onAbonar} />
                   </td>
                 </tr>

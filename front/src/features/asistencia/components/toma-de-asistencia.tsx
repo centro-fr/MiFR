@@ -22,6 +22,7 @@ import {
 } from "@/features/asistencia/utils/formato-clase";
 import { fechaActualArgentina } from "@/utils/fecha";
 import { cn } from "@/utils/cn";
+import { SUBTITULO_PANTALLA } from "@/components/ui/estilos-pantalla";
 
 // US-20: toma de asistencia de una clase, con el diseño mobile de la profesora. Cada marca se guarda al
 // tocarla; cerrar la asistencia pasa a ausente a los que quedaron sin marcar.
@@ -233,7 +234,7 @@ export function TomaDeAsistencia({ datos, volver, propietaria, guardando, error,
       <div className="flex items-end justify-between gap-3">
         <div className="min-w-0">
           <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl dark:text-white">{clase.horario.actividad.nombre}</h1>
-          <p className="mt-1.5 text-sm text-muted-foreground">
+          <p className={SUBTITULO_PANTALLA}>
             {esHoy ? "Hoy" : "El día de la clase"} de {rangoHorario(clase)}
           </p>
         </div>

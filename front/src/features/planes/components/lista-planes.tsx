@@ -177,7 +177,7 @@ export function ListaPlanes({
                       vigente ? "cursor-pointer" : "opacity-60 bg-slate-50/40 dark:bg-slate-900/40",
                     )}
                   >
-                    <td className="px-6 py-3.5">
+                    <td className="px-6 py-3.5 font-semibold">
                       <div className="flex items-center gap-2.5">
                         <h2 className="font-bold text-sm text-slate-900 dark:text-white">
                           {plan.nombre}
@@ -186,24 +186,24 @@ export function ListaPlanes({
                       </div>
                     </td>
 
-                    <td className="px-4 py-3.5 text-sm font-medium text-slate-700 dark:text-slate-200">
+                    <td className="px-4 py-3.5 text-sm text-slate-700 dark:text-slate-200 font-semibold">
                       {textoFrecuenciaCard(plan)}
                     </td>
 
-                    <td className="px-4 py-3.5 text-sm font-medium text-slate-600 dark:text-slate-300">
+                    <td className="px-4 py-3.5 text-sm text-slate-700 dark:text-slate-200 font-semibold">
                       {textoActividadCard(plan)}
                     </td>
 
-                    <td className="px-4 py-3.5 text-sm text-slate-900 dark:text-white">
+                    <td className="px-4 py-3.5 text-sm text-slate-900 dark:text-white font-semibold">
                       <span className="font-bold tabular-nums">
                         {plan.precioVigente === null ? "Sin precio" : formatearPrecio(plan.precioVigente)}
                       </span>{" "}
-                      <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                      <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
                         {plan.tipo === "MENSUAL" ? "por mes" : "por clase"}
                       </span>
                     </td>
 
-                    <td className="px-6 py-3.5 text-right">
+                    <td className="px-6 py-3.5 text-right font-semibold">
                       <AccionesPlan
                         plan={plan}
                         onEditarPlan={onEditarPlan}

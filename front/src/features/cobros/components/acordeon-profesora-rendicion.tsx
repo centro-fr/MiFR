@@ -170,13 +170,13 @@ export function AcordeonProfesoraRendicion({
                           <td className="px-4 py-3 font-bold text-slate-900 dark:text-white">
                             {cobro.alumno.nombre} {cobro.alumno.apellido}
                           </td>
-                          <td className="px-3 py-3 text-slate-600 dark:text-slate-300">
+                          <td className="px-3 py-3 text-slate-700 dark:text-slate-200 font-semibold">
                             {cobro.plan}
                           </td>
-                          <td className="px-3 py-3 text-slate-600 dark:text-slate-300 font-medium">
+                          <td className="px-3 py-3 text-slate-700 dark:text-slate-200 font-semibold">
                             {formatearFechaCorta(cobro.fecha_pago)}
                           </td>
-                          <td className="px-3 py-3">
+                          <td className="px-3 py-3 font-semibold">
                             <span
                               className={cn(
                                 "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold",
@@ -192,7 +192,7 @@ export function AcordeonProfesoraRendicion({
                           <td className="px-3 py-3 font-extrabold text-slate-900 dark:text-white">
                             {formatearPrecio(cobro.monto)}
                           </td>
-                          <td className="px-4 py-3 text-right">
+                          <td className="px-4 py-3 text-right font-semibold">
                             <Button
                               type="button"
                               variant="outline"

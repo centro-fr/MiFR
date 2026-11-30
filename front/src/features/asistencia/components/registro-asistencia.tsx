@@ -405,18 +405,18 @@ export function RegistroAsistencia({
                       <td className="px-6 py-3.5 font-semibold text-slate-900 dark:text-slate-100">
                         {inscripto.nombre} {inscripto.apellido}
                         {inscripto.observaciones && (
-                          <p className="mt-1 break-words text-xs font-normal text-muted-foreground">
+                          <p className="mt-1 break-words text-xs font-medium text-slate-600 dark:text-slate-300">
                             {inscripto.observaciones}
                           </p>
                         )}
                       </td>
-                      <td className="px-4 py-3.5"><EstadoCuota inscripto={inscripto} /></td>
-                      <td className="px-4 py-3.5">
+                      <td className="px-4 py-3.5 font-semibold"><EstadoCuota inscripto={inscripto} /></td>
+                      <td className="px-4 py-3.5 font-semibold">
                         {inscripto.asistencia === "sin_marcar"
-                          ? <span className="text-muted-foreground">Sin marcar</span>
+                          ? <span className="text-slate-500 dark:text-slate-400">Sin marcar</span>
                           : <Badge variant="outline">{inscripto.asistencia === "presente" ? "Presente" : "Ausente"}</Badge>}
                       </td>
-                      <td className="px-6 py-3.5 text-right">
+                      <td className="px-6 py-3.5 text-right font-semibold">
                         <BotonesAsistencia
                           inscripto={inscripto}
                           editable={puedeEditar && !cancelada}

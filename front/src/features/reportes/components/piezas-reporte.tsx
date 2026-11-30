@@ -14,7 +14,7 @@ import { cn } from "@/utils/cn";
 
 export const TH = "px-3 py-2.5 text-left text-xs font-bold tracking-wide text-slate-500 uppercase dark:text-slate-400";
 export const TH_NUMERO = `${TH} text-right`;
-export const TD = "border-t border-slate-100 px-3 py-2.5 dark:border-slate-800";
+export const TD = "border-t border-slate-100 px-3 py-2.5 font-semibold text-slate-700 dark:border-slate-800 dark:text-slate-200";
 export const TD_NUMERO = `${TD} text-right tabular-nums whitespace-nowrap`;
 
 export interface DatoResumen {

@@ -72,19 +72,19 @@ function TablaAsistencias({ marcas }: { marcas: RegistroAsistenciaAlumno[] }) {
           <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
             {marcas.map((marca) => (
               <tr key={marca.id_clase} className="transition-colors hover:bg-pink-50/40 dark:hover:bg-slate-800/60">
-                <td className="px-6 py-3.5 whitespace-nowrap">
+                <td className="px-6 py-3.5 whitespace-nowrap font-semibold">
                   <span className="font-bold text-slate-900 dark:text-white">{fechaCorta(marca.fecha)}</span>
-                  <span className="ml-2 text-xs font-normal text-slate-400 dark:text-slate-500">{diaDeLaSemana(marca.fecha)}</span>
+                  <span className="ml-2 text-xs font-medium text-slate-600 dark:text-slate-300">{diaDeLaSemana(marca.fecha)}</span>
                 </td>
-                <td className="px-4 py-3.5 whitespace-nowrap text-sm font-medium text-slate-600 dark:text-slate-300">
+                <td className="px-4 py-3.5 whitespace-nowrap text-sm text-slate-700 dark:text-slate-200 font-semibold">
                   {marca.hora_inicio} a {marca.hora_fin}
                 </td>
-                <td className="px-4 py-3.5 whitespace-nowrap text-sm font-medium text-slate-700 dark:text-slate-200">{marca.actividad}</td>
-                <td className="px-4 py-3.5 whitespace-nowrap text-sm font-medium text-slate-600 dark:text-slate-300">{marca.profesora}</td>
-                <td className="px-4 py-3.5 whitespace-nowrap">
+                <td className="px-4 py-3.5 whitespace-nowrap text-sm text-slate-700 dark:text-slate-200 font-semibold">{marca.actividad}</td>
+                <td className="px-4 py-3.5 whitespace-nowrap text-sm text-slate-700 dark:text-slate-200 font-semibold">{marca.profesora}</td>
+                <td className="px-4 py-3.5 whitespace-nowrap font-semibold">
                   <EstadoMarca asistio={marca.asistio} />
                 </td>
-                <td className="px-6 py-3.5 text-sm font-normal text-slate-500 dark:text-slate-400">{marca.observaciones || "—"}</td>
+                <td className="px-6 py-3.5 text-sm text-slate-700 dark:text-slate-200 font-semibold">{marca.observaciones || "—"}</td>
               </tr>
             ))}
           </tbody>

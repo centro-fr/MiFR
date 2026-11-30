@@ -1,6 +1,7 @@
 import { createContext, useContext, type ReactNode } from "react";
 import { OwnerLayout } from "@/components/layout/owner-layout";
 import { cn } from "@/utils/cn";
+import { SUBTITULO_PANTALLA } from "@/components/ui/estilos-pantalla";
 
 // Reportes de la propietaria (US-33 a US-37 y cobranza): cada informe se accede desde la sección
 // REPORTES del menú lateral.
@@ -34,7 +35,7 @@ export function PaginaReportes({ titulo, subtitulo, acciones, accionesEnFiltros 
                   {titulo}
                 </h1>
                 {subtitulo && (
-                  <p className="text-sm text-muted-foreground mt-1.5 font-medium leading-relaxed">
+                  <p className={SUBTITULO_PANTALLA}>
                     {subtitulo}
                   </p>
                 )}

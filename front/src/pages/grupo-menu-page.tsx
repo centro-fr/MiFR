@@ -3,6 +3,7 @@ import { OwnerLayout } from "@/components/layout/owner-layout";
 import { useContadoresMenu } from "@/components/layout/use-contadores-menu";
 import { useOwnerNavigation, type ItemConEstado, type SubItemConEstado } from "@/components/layout/use-owner-navigation";
 import { usePermissions } from "@/features/seguridad/hooks/use-permissions";
+import { SUBTITULO_PANTALLA } from "@/components/ui/estilos-pantalla";
 
 function TarjetaOpcion({ opcion, iconoDelGrupo }: { opcion: SubItemConEstado; iconoDelGrupo: ItemConEstado["icono"] }) {
   const Icono = opcion.icono ?? iconoDelGrupo;
@@ -54,7 +55,7 @@ export function GrupoMenuPage({ ruta, alternativa }: Props) {
     <OwnerLayout>
       <header>
         <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl dark:text-white">{grupo.etiqueta}</h1>
-        {grupo.descripcion && <p className="mt-1.5 text-sm font-medium text-muted-foreground">{grupo.descripcion}</p>}
+        {grupo.descripcion && <p className={SUBTITULO_PANTALLA}>{grupo.descripcion}</p>}
       </header>
       <ul aria-label={`Opciones de ${grupo.etiqueta}`} className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
         {grupo.hijos.map((opcion) => (

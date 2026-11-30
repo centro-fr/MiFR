@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { SUBTITULO_PANTALLA } from "@/components/ui/estilos-pantalla";
 
 interface PropsEncabezado {
   titulo?: string;
@@ -20,7 +21,7 @@ export function EncabezadoHonorarios({
           <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl dark:text-white">
             {titulo}
           </h1>
-          <p className="text-sm text-muted-foreground mt-1.5 font-medium leading-relaxed">
+          <p className={SUBTITULO_PANTALLA}>
             {descripcion}
           </p>
         </div>

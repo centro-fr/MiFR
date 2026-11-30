@@ -18,6 +18,7 @@ import { usePermissions } from "@/features/seguridad/hooks/use-permissions";
 import { useMinutoActual } from "@/hooks/use-minuto-actual";
 import { fechaActualArgentina } from "@/utils/fecha";
 import { cn } from "@/utils/cn";
+import { SUBTITULO_PANTALLA } from "@/components/ui/estilos-pantalla";
 
 // Inicio de la profesora, como el dashboard de la propietaria pero de lo suyo: sus clases de hoy (con la
 // toma de asistencia) y las cuotas de sus alumnos que vencen hoy. En el celular las tarjetas se apilan.
@@ -168,7 +169,7 @@ export function InicioProfesora({ idProfesora }: { idProfesora: string }) {
         <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl dark:text-white">
           Hola{user ? `, ${user.nombre}` : ""}
         </h1>
-        <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400">Resumen al {diaDeHoy(fechaActualArgentina())}</p>
+        <p className={SUBTITULO_PANTALLA}>Resumen al {diaDeHoy(fechaActualArgentina())}</p>
       </header>
       <Indicadores idProfesora={idProfesora} />
       <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-2">

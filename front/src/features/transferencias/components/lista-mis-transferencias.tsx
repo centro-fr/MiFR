@@ -177,21 +177,21 @@ export function ListaMisTransferencias({ transferencias }: Props) {
                   <td className="px-5 py-4 font-semibold text-slate-800 dark:text-slate-200">
                     {formatearFechaCobro(item.fecha_hora_transferencia ?? item.fecha_pago)}
                   </td>
-                  <td className="px-5 py-4">
+                  <td className="px-5 py-4 font-semibold">
                     {renderBadgeFormaPago(item.forma_pago)}
                   </td>
                   <td className="px-5 py-4 font-black text-slate-900 dark:text-white">
                     {formatearPrecio(item.monto)}
                   </td>
-                  <td className="px-5 py-4 text-xs text-slate-600 dark:text-slate-400">
+                  <td className="px-5 py-4 text-xs text-slate-700 dark:text-slate-200 font-semibold">
                     {item.forma_pago === "EFECTIVO"
                       ? "Cobro en sede"
                       : (item.titular_cuenta_origen ?? "Mismo alumno")}
                   </td>
-                  <td className="max-w-[200px] truncate px-5 py-4 text-xs text-slate-500 dark:text-slate-400">
+                  <td className="max-w-[200px] truncate px-5 py-4 text-xs text-slate-700 dark:text-slate-200 font-semibold">
                     {item.observaciones ?? "-"}
                   </td>
-                  <td className="px-5 py-4">
+                  <td className="px-5 py-4 font-semibold">
                     <div className="space-y-1">
                       {renderBadgeEstado(item)}
                       {item.estado === "RECHAZADO" && item.motivo_rechazo && (

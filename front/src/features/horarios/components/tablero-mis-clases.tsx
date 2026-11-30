@@ -11,6 +11,7 @@ import { armarTablero, type BloqueDeClase } from "@/features/horarios/utils/tabl
 import { useMinutoActual } from "@/hooks/use-minuto-actual";
 import { fechaActualArgentina } from "@/utils/fecha";
 import { cn } from "@/utils/cn";
+import { SUBTITULO_PANTALLA } from "@/components/ui/estilos-pantalla";
 
 // US-04 y US-20: "Mis clases" de la profesora en escritorio. Tablero de la semana (filas por hora,
 // columnas por día) con su cronograma; las clases de hoy llevan a su asistencia. En el celular se usa
@@ -121,7 +122,7 @@ export function TableroMisClases({ idProfesora }: { idProfesora: string }) {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl dark:text-white">Mis clases</h1>
-          <p className="mt-1.5 text-sm text-muted-foreground">{rangoDeLosDias(tablero.dias)}</p>
+          <p className={SUBTITULO_PANTALLA}>{rangoDeLosDias(tablero.dias)}</p>
         </div>
         <div className="flex items-center gap-2">
           <NavegacionSemana onMover={(semanas) => setLunes((fecha) => sumarDias(fecha, semanas * 7))} onHoy={() => setLunes(lunesDeLaSemana(hoy))} />

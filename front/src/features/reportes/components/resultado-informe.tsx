@@ -12,7 +12,7 @@ import type { AsistenciaDeAlumno, AsistenciaDeProfesora, InformeAsistencia } fro
 const TARJETA = "rounded-lg border-slate-200/80 bg-white p-4 shadow-2xs sm:p-5 dark:border-slate-700/80 dark:bg-slate-900";
 const TH = "px-3 py-2.5 text-left text-xs font-bold tracking-wide text-slate-500 uppercase dark:text-slate-400";
 const TH_NUMERO = `${TH} text-right`;
-const TD = "border-t border-slate-100 px-3 py-2.5 dark:border-slate-800";
+const TD = "border-t border-slate-100 px-3 py-2.5 font-semibold text-slate-700 dark:border-slate-800 dark:text-slate-200";
 const TD_NUMERO = `${TD} text-right tabular-nums`;
 
 export function ResumenDelInforme({ informe }: { informe: InformeAsistencia }) {

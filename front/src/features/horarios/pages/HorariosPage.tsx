@@ -19,6 +19,7 @@ import { BotonFiltrosMovil } from '@/components/ui/boton-filtros-movil';
 import { clasePanelFiltros } from '@/components/ui/estilos-lista';
 import type { DiaSemana, Horario, HorarioFormData } from '../../../types/horarios';
 import { Plus } from 'lucide-react';
+import { SUBTITULO_PANTALLA } from "@/components/ui/estilos-pantalla";
 
 export const HorariosPage: React.FC = () => {
   const {
@@ -185,7 +186,7 @@ export const HorariosPage: React.FC = () => {
               <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl dark:text-white">
                 Horarios
               </h1>
-              <p className="text-sm text-muted-foreground mt-1.5 font-medium leading-relaxed">
+              <p className={SUBTITULO_PANTALLA}>
                 La semana del centro: qué clase hay, con quién y cuántos lugares quedan.
               </p>
             </div>
@@ -213,7 +214,7 @@ export const HorariosPage: React.FC = () => {
             <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl dark:text-white">
               Horarios
             </h1>
-            <p className="text-sm text-muted-foreground mt-1.5 font-medium leading-relaxed">
+            <p className={SUBTITULO_PANTALLA}>
               La semana del centro: qué clase hay, con quién y cuántos lugares quedan.
             </p>
           </div>

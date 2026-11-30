@@ -163,7 +163,7 @@ export function ListaPromociones({
                     editable && "cursor-pointer",
                   )}
                 >
-                  <td className="px-6 py-3.5">
+                  <td className="px-6 py-3.5 font-semibold">
                     <h2 className="font-bold text-sm text-slate-900 dark:text-white">
                       {promocion.nombre}
                     </h2>
@@ -173,19 +173,19 @@ export function ListaPromociones({
                     {descuento(promocion)}
                   </td>
 
-                  <td className="px-4 py-3.5 text-sm font-medium text-slate-700 dark:text-slate-200">
+                  <td className="px-4 py-3.5 text-sm text-slate-700 dark:text-slate-200 font-semibold">
                     {nombresDePlanes(promocion, totalPlanes)}
                   </td>
 
-                  <td className="px-4 py-3.5 text-sm font-medium text-slate-600 dark:text-slate-300">
+                  <td className="px-4 py-3.5 text-sm text-slate-700 dark:text-slate-200 font-semibold">
                     {formatearVigencia(promocion.fechaDesde, promocion.fechaHasta)}
                   </td>
 
-                  <td className="px-4 py-3.5">
+                  <td className="px-4 py-3.5 font-semibold">
                     <BadgeEstadoPromocion estado={promocion.estado} />
                   </td>
 
-                  <td className="px-6 py-3.5 text-right">
+                  <td className="px-6 py-3.5 text-right font-semibold">
                     <AccionesPromocion promocion={promocion} onEditar={onEditar} onDesactivar={onDesactivar} />
                   </td>
                 </tr>

@@ -36,7 +36,7 @@ function obtenerModalidad(inscripcion: InscripcionDeAlumno): string {
   return actividades.length > 0 ? actividades.join(", ") : "-";
 }
 
-const CELDA_TEXTO = "px-4 py-3.5 whitespace-nowrap text-sm font-medium text-slate-600 dark:text-slate-300";
+const CELDA_TEXTO = "px-4 py-3.5 whitespace-nowrap text-sm font-semibold text-slate-700 dark:text-slate-200";
 
 export function HistorialPlanesAlumno({ alumno }: HistorialPlanesAlumnoProps) {
   const items: ItemHistorialPlan[] = [];
@@ -129,16 +129,16 @@ export function HistorialPlanesAlumno({ alumno }: HistorialPlanesAlumnoProps) {
                     </td>
                     <td className={CELDA_TEXTO}>{item.frecuencia}</td>
                     <td className={CELDA_TEXTO}>{item.modalidad}</td>
-                    <td className="px-4 py-3.5 whitespace-nowrap text-sm font-medium text-slate-600 dark:text-slate-300">
+                    <td className="px-4 py-3.5 whitespace-nowrap text-sm text-slate-700 dark:text-slate-200 font-semibold">
                       {item.profesora}
                     </td>
-                    <td className="px-4 py-3.5 whitespace-nowrap text-sm font-medium text-slate-600 dark:text-slate-300">
+                    <td className="px-4 py-3.5 whitespace-nowrap text-sm text-slate-700 dark:text-slate-200 font-semibold">
                       {item.periodo}
                     </td>
                     <td className="px-4 py-3.5 whitespace-nowrap text-sm font-bold text-slate-900 dark:text-white">
                       {formatearPrecio(item.precio)}
                     </td>
-                    <td className="px-6 py-3.5 whitespace-nowrap text-right">
+                    <td className="px-6 py-3.5 whitespace-nowrap text-right font-semibold">
                       <span
                         className={cn(
                           "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap shadow-2xs",

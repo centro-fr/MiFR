@@ -33,11 +33,11 @@ function TablaClases({ clases }: { clases: ClaseProxima[] }) {
           {clases.map((clase) => (
             <tr key={`${clase.id_horario}-${clase.fecha}`}>
               <td className="px-5 py-3 font-semibold whitespace-nowrap">{fechaCorta(clase.fecha)}</td>
-              <td className="px-5 py-3 whitespace-nowrap tabular-nums">
+              <td className="px-5 py-3 whitespace-nowrap tabular-nums font-semibold">
                 {clase.hora_inicio.slice(0, 5)} a {clase.hora_fin.slice(0, 5)}
               </td>
               <td className="px-5 py-3 font-bold">{clase.actividad}</td>
-              <td className="px-5 py-3 text-muted-foreground">{clase.profesora}</td>
+              <td className="px-5 py-3 text-slate-700 font-semibold">{clase.profesora}</td>
             </tr>
           ))}
         </tbody>

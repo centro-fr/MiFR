@@ -164,7 +164,7 @@ export function InformeImprimible({ informe, detalles, generadoEl, planes = [] }
             <tbody>
               {planesAMostrar.map((plan) => (
                 <tr key={plan.nombre} className="border-t border-slate-100">
-                  <td className="py-1 text-slate-700">{plan.nombre}</td>
+                  <td className="py-1 text-slate-700 font-semibold">{plan.nombre}</td>
                   <td className="py-1 text-right font-semibold tabular-nums text-slate-900">{formatearPrecio(plan.precio)}</td>
                 </tr>
               ))}

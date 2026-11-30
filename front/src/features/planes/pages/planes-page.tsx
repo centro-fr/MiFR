@@ -21,6 +21,7 @@ import { PromocionesPanel } from "@/features/promociones/components/promociones-
 import { cn } from "@/utils/cn";
 import { toast } from "sonner";
 import { normalizarParaBuscar } from "@/utils/texto";
+import { SUBTITULO_PANTALLA } from "@/components/ui/estilos-pantalla";
 
 type PestanaEstadoPlan = "VIGENTES" | "BAJAS";
 
@@ -31,7 +32,7 @@ function Encabezado({ onNuevoPlan }: { onNuevoPlan: () => void }) {
         <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl dark:text-white">
           Planes
         </h1>
-        <p className="text-sm text-muted-foreground mt-1.5 font-medium leading-relaxed">
+        <p className={SUBTITULO_PANTALLA}>
           Lo que se le ofrece a cada alumno, cuánto cuesta y las promociones del momento.
         </p>
       </div>

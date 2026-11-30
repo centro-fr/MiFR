@@ -23,6 +23,7 @@ import type { PromocionFormValues } from "@/features/promociones/schemas/promoci
 import type { Plan } from "@/types/plan";
 import type { Promocion } from "@/types/promocion";
 import { normalizarParaBuscar } from "@/utils/texto";
+import { SUBTITULO_PANTALLA } from "@/components/ui/estilos-pantalla";
 
 export function PromocionesPanel({ planes }: { planes: Plan[] }) {
   const consulta = usePromociones();
@@ -99,7 +100,7 @@ export function PromocionesPanel({ planes }: { planes: Plan[] }) {
           <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl dark:text-white">
             Promociones
           </h1>
-          <p className="text-sm text-muted-foreground mt-1.5 font-medium leading-relaxed">
+          <p className={SUBTITULO_PANTALLA}>
             Descuentos y beneficios vigentes para aplicar en las inscripciones.
           </p>
         </div>

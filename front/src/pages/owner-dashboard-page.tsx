@@ -10,6 +10,7 @@ import { VencenHoy } from "@/features/dashboard/components/vencen-hoy";
 import { BandejaPorVerificar } from "@/features/por-verificar/components/bandeja-por-verificar";
 import { useBandejaPorVerificar } from "@/features/por-verificar/hooks/use-bandeja-por-verificar";
 import { fechaActualArgentina } from "@/utils/fecha";
+import { SUBTITULO_PANTALLA } from "@/components/ui/estilos-pantalla";
 
 const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 const EN_EL_DASHBOARD = 5;
@@ -47,7 +48,7 @@ export function OwnerDashboardPage() {
           <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl dark:text-white">
             {saludoSegunHorario(user?.nombre)}
           </h1>
-          <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400">Resumen al {diaDeHoy()}</p>
+          <p className={SUBTITULO_PANTALLA}>Resumen al {diaDeHoy()}</p>
         </header>
 
         <IndicadoresDashboard />

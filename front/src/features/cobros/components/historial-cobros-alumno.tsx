@@ -104,19 +104,19 @@ export function HistorialCobrosAlumno({ alumno }: Props) {
                     <td className="px-6 py-3.5 whitespace-nowrap font-mono font-bold text-sm text-slate-900 dark:text-white">
                       #{String(pago.id_pago).padStart(6, "0")}
                     </td>
-                    <td className="px-4 py-3.5 whitespace-nowrap text-sm font-medium text-slate-600 dark:text-slate-300">
+                    <td className="px-4 py-3.5 whitespace-nowrap text-sm text-slate-700 dark:text-slate-200 font-semibold">
                       {formatearFecha(pago.fecha_pago)}
                     </td>
-                    <td className="px-4 py-3.5 whitespace-nowrap text-sm font-medium text-slate-700 dark:text-slate-200">
+                    <td className="px-4 py-3.5 whitespace-nowrap text-sm text-slate-700 dark:text-slate-200 font-semibold">
                       {pago.plan}
                     </td>
-                    <td className="px-4 py-3.5 whitespace-nowrap text-sm font-medium text-slate-700 dark:text-slate-200">
+                    <td className="px-4 py-3.5 whitespace-nowrap text-sm text-slate-700 dark:text-slate-200 font-semibold">
                       {pago.forma_pago === "EFECTIVO" ? "Efectivo" : "Transferencia"}
                     </td>
                     <td className="px-4 py-3.5 whitespace-nowrap text-sm font-bold text-slate-900 dark:text-white">
                       {formatearPrecio(pago.monto)}
                     </td>
-                    <td className="px-4 py-3.5 whitespace-nowrap">
+                    <td className="px-4 py-3.5 whitespace-nowrap font-semibold">
                       <div className="flex flex-wrap items-center gap-1.5">
                         <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/60 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 shadow-2xs dark:border-emerald-800/40 dark:bg-emerald-950/40 dark:text-emerald-300">
                           <span className="size-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
@@ -128,7 +128,7 @@ export function HistorialCobrosAlumno({ alumno }: Props) {
                         </span>
                       </div>
                     </td>
-                    <td className="px-6 py-3.5 whitespace-nowrap text-right">
+                    <td className="px-6 py-3.5 whitespace-nowrap text-right font-semibold">
                       <button
                         type="button"
                         onClick={() => setComprobanteSeleccionado(pago.id_pago)}

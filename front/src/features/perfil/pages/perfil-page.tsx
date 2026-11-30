@@ -19,6 +19,7 @@ import { listarProfesoras } from "@/features/profesoras/api/profesoras-api";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { homePathForRoles, type AuthUser } from "@/types/auth";
 import { inicialesDeNombre } from "@/utils/texto";
+import { SUBTITULO_PANTALLA } from "@/components/ui/estilos-pantalla";
 
 // Perfil de la profesora y del alumno: sus datos, solo de lectura porque los carga la propietaria, y las
 // insignias del alumno. En el
@@ -170,7 +171,7 @@ function PerfilEscritorio({ nombre, datos, contenido, extra }: PropsVista) {
         <AvatarFicha iniciales={inicialesDeNombre(nombre)} activo />
         <div className="min-w-0">
           <h1 className="truncate text-xl font-bold tracking-tight text-slate-900 sm:text-2xl dark:text-white">{nombre}</h1>
-          <p className="mt-1.5 text-sm text-muted-foreground">{datos.rol}</p>
+          <p className={SUBTITULO_PANTALLA}>{datos.rol}</p>
         </div>
       </header>
       {contenido ?? (

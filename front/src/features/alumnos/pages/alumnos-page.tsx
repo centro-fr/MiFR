@@ -49,6 +49,7 @@ import { SelectorDesplegable } from "@/components/formulario/selector-desplegabl
 import { BotonLimpiarFiltros } from "@/components/ui/boton-limpiar-filtros";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/utils/cn";
+import { SUBTITULO_PANTALLA } from "@/components/ui/estilos-pantalla";
 
 const TAMANO_PAGINA = 10;
 type FiltrosDeLaPantalla = Omit<FiltrosAlumnos, "busqueda" | "limit" | "offset">;
@@ -370,7 +371,7 @@ function ListadoDeAlumnos({ soloACargo, idProfesoraACargo }: ListadoDeAlumnosPro
           <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl dark:text-white">
             Listado
           </h1>
-          <p className="hidden sm:block text-sm text-slate-500 dark:text-slate-400 mt-1.5 font-normal">
+          <p className={`hidden sm:block ${SUBTITULO_PANTALLA}`}>
             Búsqueda y gestión de alumnos
           </p>
         </div>
@@ -803,7 +804,7 @@ function ListadoDeAlumnos({ soloACargo, idProfesoraACargo }: ListadoDeAlumnosPro
                         className="group cursor-pointer transition-colors hover:bg-pink-50/40 dark:hover:bg-slate-800/60"
                       >
                         {/* Alumno: Avatar circular + Nombre */}
-                        <td className="px-6 py-3.5">
+                        <td className="px-6 py-3.5 font-semibold">
                           <div className="flex items-center gap-3">
                             <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-pink-100 text-xs font-black text-primary dark:bg-pink-950/60 dark:text-pink-300">
                               {iniciales(alumno.nombre_completo)}
@@ -823,12 +824,12 @@ function ListadoDeAlumnos({ soloACargo, idProfesoraACargo }: ListadoDeAlumnosPro
                         </td>
 
                         {/* DNI */}
-                        <td className="px-4 py-3.5 text-sm font-medium text-slate-600 dark:text-slate-300">
+                        <td className="px-4 py-3.5 text-sm text-slate-700 dark:text-slate-200 font-semibold">
                           {alumno.dni ? formatearDni(alumno.dni) : "Sin DNI"}
                         </td>
 
                         {/* Plan */}
-                        <td className="px-4 py-3.5 text-sm font-medium text-slate-700 dark:text-slate-200">
+                        <td className="px-4 py-3.5 text-sm text-slate-700 dark:text-slate-200 font-semibold">
                           <div className="inline-flex items-center gap-1.5 whitespace-nowrap">
                             <span>{alumno.plan ?? "Sin plan"}</span>
                             {alumno.cambio_programado && (
@@ -838,17 +839,17 @@ function ListadoDeAlumnos({ soloACargo, idProfesoraACargo }: ListadoDeAlumnosPro
                         </td>
 
                         {/* Cuota */}
-                        <td className="px-4 py-3.5">
+                        <td className="px-4 py-3.5 font-semibold">
                           <BadgeSituacionCuota situacion={alumno.situacion_cuota} />
                         </td>
 
                         {/* Faltas seguidas (sin color) */}
-                        <td className="px-4 py-3.5 text-center text-sm font-medium text-slate-700 tabular-nums dark:text-slate-300">
+                        <td className="px-4 py-3.5 text-center text-sm text-slate-700 tabular-nums dark:text-slate-200 font-semibold">
                           {faltasSeguidas}
                         </td>
 
                         {/* Contacto: WhatsApp y Teléfono si tiene teléfono; Mail si tiene email */}
-                        <td className="px-4 py-3.5" onClick={(e) => e.stopPropagation()}>
+                        <td className="px-4 py-3.5 font-semibold" onClick={(e) => e.stopPropagation()}>
                           <div className="flex items-center gap-1.5">
                             {alumno.telefono && enlaceWa && (
                               <a
@@ -886,7 +887,7 @@ function ListadoDeAlumnos({ soloACargo, idProfesoraACargo }: ListadoDeAlumnosPro
                         </td>
 
                         {/* Acciones: Cobrar (si cuota por vencer o vencida) + Ver ficha */}
-                        <td className="px-6 py-3.5 text-right">
+                        <td className="px-6 py-3.5 text-right font-semibold">
                           <div className="flex items-center justify-end gap-2">
                             {(alumno.situacion_cuota?.estado === "POR_VENCER" ||
                               alumno.situacion_cuota?.estado === "VENCIDA" ||

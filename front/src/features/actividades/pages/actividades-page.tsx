@@ -37,6 +37,7 @@ import { listarHorarios } from "@/features/horarios/api/horarios-api";
 import { HORARIOS_QUERY_KEY } from "@/features/horarios/hooks/useHorarios";
 import type { Actividad, ModalidadActividad } from "@/types/actividad";
 import { cn } from "@/utils/cn";
+import { SUBTITULO_PANTALLA } from "@/components/ui/estilos-pantalla";
 
 type ModalidadFiltro = "TODAS" | ModalidadActividad;
 type PestanaEstadoActividad = "VIGENTES" | "BAJAS";
@@ -209,7 +210,7 @@ export function ActividadesPage() {
   }, [listaFiltrada, pagina]);
 
   const cabeceraPestanasDesktop = (
-    <div className="hidden xl:flex items-center gap-2 p-3 border-b border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900">
+    <div className="hidden lg:flex items-center gap-2 p-3 border-b border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900">
       <button
         type="button"
         onClick={() => setPestana("VIGENTES")}
@@ -266,7 +267,7 @@ export function ActividadesPage() {
             <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl dark:text-white">
               Actividades
             </h1>
-            <p className="text-sm text-muted-foreground mt-1.5 font-medium leading-relaxed">
+            <p className={SUBTITULO_PANTALLA}>
               Las clases que da el centro y cuántos alumnos entran en cada una.
             </p>
           </div>
@@ -332,7 +333,7 @@ export function ActividadesPage() {
 
         {/* Pestañas de estado para mobile / tablet */}
         <PestanasFiltro
-          className="xl:hidden"
+          className="lg:hidden"
           etiqueta="Estado de las actividades"
           opciones={[
             { id: "VIGENTES", etiqueta: "Vigentes", conteo: conteoVigentes },
@@ -363,7 +364,7 @@ export function ActividadesPage() {
         ) : (
           <>
             {/* Mobile: lista de filas, como Alumnos y Cobros */}
-            <div className="space-y-3 pb-8 xl:hidden">
+            <div className="space-y-3 pb-8 lg:hidden">
               <ul aria-label="Actividades" className={LISTA_MOVIL}>
                 {listaPaginada.map((actividad) => {
                   const cantHorarios = horariosPorActividad.get(Number(actividad.id)) ?? 0;
@@ -427,7 +428,7 @@ export function ActividadesPage() {
             </div>
 
             {/* Desktop Table */}
-            <div className="hidden overflow-hidden rounded-lg border border-slate-200/80 bg-white shadow-2xs xl:block dark:border-slate-800 dark:bg-slate-900">
+            <div className="hidden overflow-hidden rounded-lg border border-slate-200/80 bg-white shadow-2xs lg:block dark:border-slate-800 dark:bg-slate-900">
               {cabeceraPestanasDesktop}
               <Table className="w-full text-left text-sm">
                 <TableHeader>
@@ -458,7 +459,7 @@ export function ActividadesPage() {
                         )}
                       >
                         {/* Actividad */}
-                        <TableCell className="px-6 py-4 align-middle">
+                        <TableCell className="px-6 py-4 align-middle font-semibold">
                           <div className="font-extrabold text-sm text-slate-900 dark:text-white">
                             {actividad.nombre}
                           </div>
@@ -468,38 +469,38 @@ export function ActividadesPage() {
                         </TableCell>
 
                         {/* Descripción (columna separada) */}
-                        <TableCell className="px-4 py-4 align-middle text-xs text-slate-600 dark:text-slate-300 font-normal max-w-xs">
+                        <TableCell className="px-4 py-4 align-middle text-xs text-slate-700 dark:text-slate-200 max-w-xs font-semibold">
                           {actividad.descripcion ? (
                             <div className="line-clamp-2">
                               {actividad.descripcion}
                             </div>
                           ) : (
-                            <span className="text-slate-400 italic">—</span>
+                            <span className="text-slate-500 italic">—</span>
                           )}
                         </TableCell>
 
                         {/* Modalidad: texto plano, sin colores, sin bordes, sin badge */}
-                        <TableCell className="px-4 py-4 align-middle text-sm text-slate-700 dark:text-slate-300 font-medium">
+                        <TableCell className="px-4 py-4 align-middle text-sm text-slate-700 dark:text-slate-200 font-semibold">
                           {textoModalidad(actividad.modalidad)}
                         </TableCell>
 
                         {/* Cupo */}
-                        <TableCell className="px-4 py-4 align-middle text-slate-700 dark:text-slate-300 font-medium">
+                        <TableCell className="px-4 py-4 align-middle text-slate-700 dark:text-slate-200 font-semibold">
                           {textoCupoActividad(actividad.cupoMaximo)}
                         </TableCell>
 
                         {/* Horarios */}
-                        <TableCell className="px-4 py-4 align-middle text-slate-700 dark:text-slate-300 font-medium">
+                        <TableCell className="px-4 py-4 align-middle text-slate-700 dark:text-slate-200 font-semibold">
                           {cantHorarios > 0 ? `${cantHorarios} por semana` : "—"}
                         </TableCell>
 
                         {/* Pide peso y talla */}
-                        <TableCell className="px-4 py-4 align-middle text-slate-700 dark:text-slate-300 font-medium">
+                        <TableCell className="px-4 py-4 align-middle text-slate-700 dark:text-slate-200 font-semibold">
                           {actividad.requiereMedidas ? "Sí" : "—"}
                         </TableCell>
 
                         {/* Botón de acción */}
-                        <TableCell className="px-6 py-4 text-right align-middle">
+                        <TableCell className="px-6 py-4 text-right align-middle font-semibold">
                           {actividad.activo ? (
                             <div className="flex items-center justify-end gap-2">
                               <Button

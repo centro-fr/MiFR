@@ -466,6 +466,7 @@ function MenuLateral({
   );
 }
 
+// Las anteriores en peso medio y slate-600: en gris claro y peso normal casi no se leían.
 function MigasDePan({ migas }: { migas: Miga[] }) {
   return (
     <nav aria-label="Migas de pan" className="hidden min-w-0 md:block">
@@ -475,26 +476,26 @@ function MigasDePan({ migas }: { migas: Miga[] }) {
           return (
             <li key={miga.etiqueta} className="flex min-w-0 items-center gap-1.5">
               {indice > 0 && (
-                <span aria-hidden="true" className="text-slate-300 dark:text-slate-600">
+                <span aria-hidden="true" className="text-slate-400 dark:text-slate-500">
                   /
                 </span>
               )}
               {esUltima ? (
                 <span
                   aria-current="page"
-                  className="truncate font-semibold text-slate-700 dark:text-slate-200"
+                  className="truncate font-bold text-slate-900 dark:text-white"
                 >
                   {miga.etiqueta}
                 </span>
               ) : miga.to ? (
                 <Link
                   to={miga.to}
-                  className="truncate text-slate-400 transition-colors hover:text-primary dark:text-slate-500 dark:hover:text-pink-300"
+                  className="truncate font-medium text-slate-600 transition-colors hover:text-primary dark:text-slate-300 dark:hover:text-pink-300"
                 >
                   {miga.etiqueta}
                 </Link>
               ) : (
-                <span className="truncate text-slate-400 dark:text-slate-500">
+                <span className="truncate font-medium text-slate-600 dark:text-slate-300">
                   {miga.etiqueta}
                 </span>
               )}

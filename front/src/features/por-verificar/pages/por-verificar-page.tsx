@@ -1,6 +1,7 @@
 import { OwnerLayout } from "@/components/layout/owner-layout";
 import { BandejaPorVerificar } from "@/features/por-verificar/components/bandeja-por-verificar";
 import { useBandejaPorVerificar } from "@/features/por-verificar/hooks/use-bandeja-por-verificar";
+import { SUBTITULO_PANTALLA } from "@/components/ui/estilos-pantalla";
 
 // Issue #49: una sola bandeja para las transferencias por verificar (US-17) y las altas nuevas que
 // esperan su primer pago (US-07). Reemplaza a "Transferencias por verificar" y "Altas por confirmar".
@@ -12,7 +13,7 @@ export function PorVerificarPage() {
       <div className="min-w-0 space-y-5">
         <header className="min-w-0">
           <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl dark:text-white">Por verificar</h1>
-          <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400">
+          <p className={SUBTITULO_PANTALLA}>
             Transferencias informadas y altas nuevas que esperan su pago, la más reciente primero.
           </p>
         </header>

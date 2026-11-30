@@ -37,6 +37,7 @@ import {
   generarMensajeReintegro,
   obtenerContactoPrioritario,
 } from "@/features/inactivos/utils/formato-inactivos";
+import { SUBTITULO_PANTALLA } from "@/components/ui/estilos-pantalla";
 
 type TabGestion = "PENDIENTE" | "CONTACTADO" | "IGNORADO" | "TODOS";
 
@@ -228,7 +229,7 @@ export function AusentesPage() {
             <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl dark:text-white">
               Ausentes
             </h1>
-            <p className="text-sm text-slate-500 dark:text-slate-400 mt-1.5 font-normal">
+            <p className={SUBTITULO_PANTALLA}>
               Busca los alumnos ausentes que queres contactar
             </p>
           </div>
@@ -646,7 +647,7 @@ export function AusentesPage() {
                           className="transition-colors hover:bg-slate-50/70 dark:hover:bg-slate-800/50"
                         >
                           {/* Alumno: avatar circular + nombre con link a la ficha + tutor en gris */}
-                          <td className="px-6 py-3.5">
+                          <td className="px-6 py-3.5 font-semibold">
                             <div className="flex items-center gap-3">
                               <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-pink-100 text-xs font-black text-primary dark:bg-pink-950/60 dark:text-pink-300">
                                 {inicialesAlumno}
@@ -659,7 +660,7 @@ export function AusentesPage() {
                                   {alumno.alumno.nombre} {alumno.alumno.apellido}
                                 </Link>
                                 {contacto.esTutor && (
-                                  <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+                                  <p className="text-xs text-slate-600 dark:text-slate-300 font-semibold">
                                     Tutor: {contacto.nombreCompleto}
                                   </p>
                                 )}
@@ -668,7 +669,7 @@ export function AusentesPage() {
                           </td>
 
                           {/* Faltas seguidas: número con color, sin bordes ni fondo */}
-                          <td className="px-4 py-3.5 text-center">
+                          <td className="px-4 py-3.5 text-center font-semibold">
                             <span
                               className={cn(
                                 "font-black text-sm tabular-nums",
@@ -682,19 +683,19 @@ export function AusentesPage() {
                           </td>
 
                           {/* Última asistencia */}
-                          <td className="px-4 py-3.5 text-xs text-slate-600 dark:text-slate-300 font-medium">
+                          <td className="px-4 py-3.5 text-xs text-slate-700 dark:text-slate-200 font-semibold">
                             {formatearUltimaAsistencia(alumno.fecha_ultima_asistencia)}
                           </td>
 
                           {/* Estado: solo visible en pestaña Todos */}
                           {tabActual === "TODOS" && (
-                            <td className="px-4 py-3.5">
+                            <td className="px-4 py-3.5 font-semibold">
                               <BadgeEstadoAusente estado={alumno.gestion.estado} />
                             </td>
                           )}
 
                           {/* Canales de Contacto: WhatsApp, Mail, Teléfono con Iconos Reales */}
-                          <td className="px-4 py-3.5">
+                          <td className="px-4 py-3.5 font-semibold">
                             <div className="flex items-center gap-1.5">
                               {enlaceWa ? (
                                 <a
@@ -755,12 +756,12 @@ export function AusentesPage() {
                           </td>
 
                           {/* Teléfono: columna al último antes de los botones de acción */}
-                          <td className="px-4 py-3.5 text-sm text-slate-600 dark:text-slate-300">
+                          <td className="px-4 py-3.5 text-sm text-slate-700 dark:text-slate-200 font-semibold">
                             {contacto.telefono || "Sin teléfono"}
                           </td>
 
                           {/* Botones de acción directos sin modal */}
-                          <td className="px-6 py-3.5 text-right">
+                          <td className="px-6 py-3.5 text-right font-semibold">
                             <div className="flex items-center justify-end gap-2">
                               {alumno.gestion.estado === "PENDIENTE" && (
                                 <>

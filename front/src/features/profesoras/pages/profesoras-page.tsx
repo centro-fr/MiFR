@@ -35,6 +35,7 @@ import {
   type Profesora,
 } from "@/features/profesoras/schemas/profesora";
 import { cn } from "@/utils/cn";
+import { SUBTITULO_PANTALLA } from "@/components/ui/estilos-pantalla";
 
 type PestanaEstado = "ACTIVAS" | "BAJAS";
 
@@ -157,7 +158,7 @@ export function ProfesorasPage() {
             <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl dark:text-white">
               Profesores
             </h1>
-            <p className="hidden sm:block text-sm text-slate-500 dark:text-slate-400 mt-1.5 font-normal">
+            <p className={`hidden sm:block ${SUBTITULO_PANTALLA}`}>
               Buscá un profesor y abrí su ficha
             </p>
           </div>
@@ -378,7 +379,7 @@ export function ProfesorasPage() {
                           !prof.activa && "opacity-60 bg-slate-50/40 dark:bg-slate-900/40",
                         )}
                       >
-                        <TableCell className="py-4 pl-6">
+                        <TableCell className="py-4 pl-6 font-semibold">
                           <div className="flex items-center gap-3">
                             <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-pink-100 text-xs font-black text-primary dark:bg-pink-950/60 dark:text-pink-300">
                               {prof.nombre.charAt(0)}
@@ -394,7 +395,7 @@ export function ProfesorasPage() {
                             </Link>
                           </div>
                         </TableCell>
-                        <TableCell className="py-4 font-medium text-xs sm:text-sm text-slate-700 dark:text-slate-300">
+                        <TableCell className="py-4 text-xs sm:text-sm text-slate-700 dark:text-slate-200 font-semibold">
                           {especialidades.length > 0 ? (
                             <div className="flex flex-wrap items-center gap-1.5">
                               {especialidades.map((esp) => (
@@ -407,22 +408,22 @@ export function ProfesorasPage() {
                               ))}
                             </div>
                           ) : (
-                            <span className="text-slate-400 italic text-xs">Sin especialidad</span>
+                            <span className="text-slate-500 italic text-xs">Sin especialidad</span>
                           )}
                         </TableCell>
-                        <TableCell className="py-4 font-medium text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+                        <TableCell className="py-4 text-xs sm:text-sm text-slate-700 dark:text-slate-200 font-semibold">
                           {conteoHorarios > 0 ? (
                             <span>
                               {conteoHorarios} {conteoHorarios === 1 ? "clase" : "clases"}
                             </span>
                           ) : (
-                            <span className="text-slate-400 italic text-xs">Sin clases a cargo</span>
+                            <span className="text-slate-500 italic text-xs">Sin clases a cargo</span>
                           )}
                         </TableCell>
-                        <TableCell className="py-4 font-medium text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+                        <TableCell className="py-4 text-xs sm:text-sm text-slate-700 dark:text-slate-200 font-semibold">
                           {formatearFecha(prof.fechaAlta)}
                         </TableCell>
-                        <TableCell className="py-4 pr-6 text-right">
+                        <TableCell className="py-4 pr-6 text-right font-semibold">
                           <div className="flex items-center justify-end gap-2">
                             {!prof.activa && (
                               <Button

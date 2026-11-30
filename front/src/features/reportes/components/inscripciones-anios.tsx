@@ -149,7 +149,7 @@ function Tabla({ datos, metrica, anioElegido, hoy }: { datos: EstadisticasInscri
                 {datos.map((anio) => {
                   const valor = valorDelMes(anio.meses[indiceMes], metrica, hoy);
                   return (
-                    <td key={anio.anio} className={cn(TD_NUMERO, anio.anio === anioElegido ? "font-bold" : "text-slate-600 dark:text-slate-400")}>
+                    <td key={anio.anio} className={cn(TD_NUMERO, anio.anio === anioElegido ? "font-bold" : "text-slate-700 dark:text-slate-200")}>
                       {valor ?? "—"}
                     </td>
                   );

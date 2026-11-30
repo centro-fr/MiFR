@@ -108,7 +108,7 @@ function TablaPlanes({ estadisticas }: { estadisticas: EstadisticasPlanes }) {
                 </td>
                 <td className={`${TD_NUMERO} text-slate-700 dark:text-slate-300`}>
                   {plan.precioVigente === null ? "—" : formatearPrecio(plan.precioVigente)}
-                  {plan.tipo === "CLASE_SUELTA" && plan.precioVigente !== null && <span className="text-xs text-muted-foreground"> por clase</span>}
+                  {plan.tipo === "CLASE_SUELTA" && plan.precioVigente !== null && <span className="text-xs font-medium text-slate-600 dark:text-slate-300"> por clase</span>}
                 </td>
                 <td className={`${TD_NUMERO} font-bold text-slate-900 dark:text-white`}>{formatearPrecio(plan.ingresoEstimado)}</td>
               </tr>

@@ -35,6 +35,7 @@ import { inicialesDe } from "@/features/alumnos/utils/formato-ficha";
 import { cn } from "@/utils/cn";
 import { formatearPrecio } from "@/utils/moneda";
 import { normalizarParaBuscar } from "@/utils/texto";
+import { SUBTITULO_PANTALLA } from "@/components/ui/estilos-pantalla";
 
 type FiltroEstadoCuota = "TODOS" | "VENCIDA" | "POR_VENCER" | "AL_DIA";
 
@@ -330,7 +331,7 @@ function PanelDeCobros({ soloACargo, idProfesoraACargo }: PanelDeCobrosProps) {
           <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl dark:text-white">
             {tituloSeccion}
           </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1.5 font-normal">
+          <p className={SUBTITULO_PANTALLA}>
             {descripcionSeccion}
           </p>
         </div>
@@ -526,7 +527,7 @@ function PanelDeCobros({ soloACargo, idProfesoraACargo }: PanelDeCobrosProps) {
                               className="transition-colors hover:bg-slate-50/70 dark:hover:bg-slate-800/50"
                             >
                               {/* Alumno */}
-                              <td className="px-6 py-3.5">
+                              <td className="px-6 py-3.5 font-semibold">
                                 <div className="flex items-center gap-3">
                                   <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-pink-100 text-xs font-black text-primary dark:bg-pink-950/60 dark:text-pink-300">
                                     {inicialesDe(alumno.nombre, alumno.apellido)}
@@ -541,23 +542,23 @@ function PanelDeCobros({ soloACargo, idProfesoraACargo }: PanelDeCobrosProps) {
                               </td>
 
                               {/* Plan */}
-                              <td className="px-4 py-3.5 text-sm font-medium text-slate-700 dark:text-slate-200">
+                              <td className="px-4 py-3.5 text-sm text-slate-700 dark:text-slate-200 font-semibold">
                                 {alumno.nombre_plan}
                               </td>
 
                               {/* Profesora */}
-                              <td className="px-4 py-3.5 text-sm text-slate-600 dark:text-slate-300">
+                              <td className="px-4 py-3.5 text-sm text-slate-700 dark:text-slate-200 font-semibold">
                                 {alumno.profesora}
                               </td>
 
                               {/* Vencimiento */}
-                              <td className="px-4 py-3.5 text-sm text-slate-600 dark:text-slate-300">
+                              <td className="px-4 py-3.5 text-sm text-slate-700 dark:text-slate-200 font-semibold">
                                 {vencimientoCorto}
                               </td>
 
                               {/* Estado (solo en Todos igual que Ausentes) */}
                               {filtroCuota === "TODOS" && (
-                                <td className="px-4 py-3.5">
+                                <td className="px-4 py-3.5 font-semibold">
                                   <BadgeSituacionCuota situacion={alumno.situacion_cuota} />
                                 </td>
                               )}
@@ -568,7 +569,7 @@ function PanelDeCobros({ soloACargo, idProfesoraACargo }: PanelDeCobrosProps) {
                               </td>
 
                               {/* Acciones: Cobrar Efectivo y Cobrar Transferencia */}
-                              <td className="px-6 py-3.5 text-right">
+                              <td className="px-6 py-3.5 text-right font-semibold">
                                 <div className="flex items-center justify-end gap-2">
                                   <Button
                                     type="button"

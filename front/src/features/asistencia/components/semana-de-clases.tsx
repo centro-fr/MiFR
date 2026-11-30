@@ -24,6 +24,7 @@ import { useMinutoActual } from "@/hooks/use-minuto-actual";
 import type { Horario } from "@/types/horarios";
 import { fechaActualArgentina } from "@/utils/fecha";
 import { cn } from "@/utils/cn";
+import { SUBTITULO_PANTALLA } from "@/components/ui/estilos-pantalla";
 
 // US-20 y US-04: "Mis clases" de la profesora. Hoy muestra las clases reales del día (con su estado y la
 // toma de asistencia); el resto de la semana, su cronograma de horarios.
@@ -232,7 +233,7 @@ export function SemanaDeClases({ idProfesora }: { idProfesora: string }) {
     <>
       <div>
         <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl dark:text-white">{saludoSegunHorario(user?.nombre)}</h1>
-        <p className="mt-1.5 text-sm text-muted-foreground">
+        <p className={SUBTITULO_PANTALLA}>
           {nombreDelDia(hoy)} {diaYMes(hoy)}
           {!consultaHoy.isPending &&
             !consultaHoy.isError &&

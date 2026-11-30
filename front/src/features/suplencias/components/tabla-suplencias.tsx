@@ -20,7 +20,7 @@ interface Props {
 }
 
 const CABECERA = "px-4 py-3.5 font-bold text-slate-600 dark:text-slate-400";
-const CELDA = "px-4 py-4 align-middle";
+const CELDA = "px-4 py-4 align-middle font-semibold text-slate-700 dark:text-slate-200";
 
 function horario({ horaInicio, horaFin }: Suplencia): string {
   return `${horaInicio} a ${horaFin}`;
@@ -114,7 +114,7 @@ export function TablaSuplencias({ suplencias, montos, editables, onEditar, onEli
                     <span className="font-semibold text-dark dark:text-white">{suplencia.actividad.nombre}</span>
                     {suplencia.estadoClase === "CANCELADA" && <Cancelada />}
                   </div>
-                  {suplencia.motivo && <p className="mt-0.5 text-xs text-muted-foreground">{suplencia.motivo}</p>}
+                  {suplencia.motivo && <p className="mt-0.5 text-xs font-medium text-slate-600 dark:text-slate-300">{suplencia.motivo}</p>}
                 </TableCell>
                 <TableCell className={cn(CELDA, "whitespace-nowrap tabular-nums text-slate-700 dark:text-slate-300")}>{horario(suplencia)}</TableCell>
                 <TableCell className={cn(CELDA, "text-slate-700 dark:text-slate-300")}>{nombreCompleto(suplencia.titular)}</TableCell>
@@ -122,7 +122,7 @@ export function TablaSuplencias({ suplencias, montos, editables, onEditar, onEli
                 <TableCell className={cn(CELDA, "text-right font-black whitespace-nowrap tabular-nums text-dark dark:text-white")}>
                   <Monto suplencia={suplencia} monto={montos.get(suplencia.idClase)} />
                 </TableCell>
-                <TableCell className="px-6 py-3 align-middle">
+                <TableCell className="px-6 py-3 align-middle font-semibold">
                   {puedeEditar(suplencia) && <Acciones suplencia={suplencia} onEditar={onEditar} onEliminar={onEliminar} enUnaLinea />}
                 </TableCell>
               </TableRow>

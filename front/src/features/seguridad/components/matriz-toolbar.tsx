@@ -1,4 +1,5 @@
 import { LeyendaEstados } from "@/features/seguridad/components/leyenda-estados";
+import { SUBTITULO_PANTALLA } from "@/components/ui/estilos-pantalla";
 
 // Encabezado: título, descripción y leyenda. La confirmación de
 // cambios (guardar/descartar) vive en el dock flotante inferior,
@@ -10,7 +11,7 @@ export function MatrizToolbar() {
         <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl dark:text-white">
           Definición de Permisos por Rol
         </h1>
-        <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+        <p className={`max-w-xl ${SUBTITULO_PANTALLA}`}>
           Configurá qué puede ver o modificar cada rol.
         </p>
       </div>

@@ -96,7 +96,7 @@ export function TablaHistorialRendiciones({ rendiciones, cargando }: Props) {
                   key={rendicion.id_pago}
                   className="transition-colors hover:bg-slate-50/70 dark:hover:bg-slate-800/50"
                 >
-                  <td className="px-6 py-3.5">
+                  <td className="px-6 py-3.5 font-semibold">
                     <div className="flex items-center gap-3">
                       <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-pink-100 text-xs font-black text-primary dark:bg-pink-950/60 dark:text-pink-300">
                         {inicialesDe(rendicion.alumno.nombre, rendicion.alumno.apellido)}
@@ -109,16 +109,16 @@ export function TablaHistorialRendiciones({ rendiciones, cargando }: Props) {
                       </Link>
                     </div>
                   </td>
-                  <td className="px-4 py-3.5 text-sm font-medium text-slate-700 dark:text-slate-200">
+                  <td className="px-4 py-3.5 text-sm text-slate-700 dark:text-slate-200 font-semibold">
                     {rendicion.plan}
                   </td>
-                  <td className="px-4 py-3.5 text-sm text-slate-600 dark:text-slate-300">
+                  <td className="px-4 py-3.5 text-sm text-slate-700 dark:text-slate-200 font-semibold">
                     {nombreProfesora}
                   </td>
-                  <td className="px-4 py-3.5 text-sm text-slate-600 dark:text-slate-300">
+                  <td className="px-4 py-3.5 text-sm text-slate-700 dark:text-slate-200 font-semibold">
                     {formatearFechaCorta(rendicion.fecha_pago)}
                   </td>
-                  <td className="px-4 py-3.5 text-sm text-slate-600 dark:text-slate-300">
+                  <td className="px-4 py-3.5 text-sm text-slate-700 dark:text-slate-200 font-semibold">
                     {formatearFechaHora(rendicion.fecha_rendicion)}
                   </td>
                   <td className="px-6 py-3.5 text-right font-bold text-slate-900 dark:text-white">

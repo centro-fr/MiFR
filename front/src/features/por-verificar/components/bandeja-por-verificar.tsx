@@ -79,7 +79,7 @@ function Tabla({ items, onAccion }: { items: PendientePorVerificar[]; onAccion: 
       <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
         {items.map((item) => (
           <tr key={item.clave} className="transition-colors hover:bg-slate-50/70 dark:hover:bg-slate-800/50">
-            <td className="px-6 py-3.5">
+            <td className="px-6 py-3.5 font-semibold">
               <div className="flex items-center gap-3">
                 <Iniciales nombre={item.alumno} />
                 <Link
@@ -90,12 +90,12 @@ function Tabla({ items, onAccion }: { items: PendientePorVerificar[]; onAccion: 
                 </Link>
               </div>
             </td>
-            <td className="px-4 py-3.5 font-medium text-slate-700 dark:text-slate-200">{item.concepto}</td>
-            <td className="px-4 py-3.5 font-medium text-slate-700 dark:text-slate-200">{item.plan ?? "—"}</td>
-            <td className="px-4 py-3.5 text-slate-600 dark:text-slate-300">{item.cuota}</td>
-            <td className="px-4 py-3.5 text-slate-600 tabular-nums first-letter:uppercase dark:text-slate-300">{item.cuando ?? "—"}</td>
+            <td className="px-4 py-3.5 text-slate-700 dark:text-slate-200 font-semibold">{item.concepto}</td>
+            <td className="px-4 py-3.5 text-slate-700 dark:text-slate-200 font-semibold">{item.plan ?? "—"}</td>
+            <td className="px-4 py-3.5 text-slate-700 dark:text-slate-200 font-semibold">{item.cuota}</td>
+            <td className="px-4 py-3.5 text-slate-700 tabular-nums first-letter:uppercase dark:text-slate-200 font-semibold">{item.cuando ?? "—"}</td>
             <td className="px-4 py-3.5 font-bold tabular-nums text-slate-900 dark:text-white">{formatearPrecio(item.monto)}</td>
-            <td className="px-6 py-3.5 text-right">
+            <td className="px-6 py-3.5 text-right font-semibold">
               <BotonAccion item={item} onAccion={() => onAccion(item)} />
             </td>
           </tr>

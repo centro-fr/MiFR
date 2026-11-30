@@ -326,7 +326,7 @@ export function PanelEfectivoARendir() {
                           key={prof.id_profesora}
                           className="transition-colors hover:bg-slate-50/70 dark:hover:bg-slate-800/50"
                         >
-                          <td className="px-6 py-3.5">
+                          <td className="px-6 py-3.5 font-semibold">
                             <div className="flex items-center gap-3">
                               <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-pink-100 text-xs font-black text-primary dark:bg-pink-950/60 dark:text-pink-300">
                                 {inicialesDe(prof.nombre, prof.apellido)}
@@ -336,13 +336,13 @@ export function PanelEfectivoARendir() {
                               </span>
                             </div>
                           </td>
-                          <td className="px-4 py-3.5 text-sm text-slate-600 dark:text-slate-300">
+                          <td className="px-4 py-3.5 text-sm text-slate-700 dark:text-slate-200 font-semibold">
                             {prof.cantidad === 1 ? "1 cobro" : `${prof.cantidad} cobros`}
                           </td>
                           <td className="px-4 py-3.5 font-extrabold text-base text-slate-900 dark:text-white">
                             {formatearPrecio(prof.total)}
                           </td>
-                          <td className="px-6 py-3.5 text-right">
+                          <td className="px-6 py-3.5 text-right font-semibold">
                             <Button
                               type="button"
                               disabled={procesando}

@@ -69,28 +69,28 @@ export function InformeCargando() {
             <TableBody>
               {Array.from({ length: 5 }).map((_, i) => (
                 <TableRow key={i} className="border-b border-slate-100 dark:border-slate-800">
-                  <TableCell className="px-6 py-3 align-middle">
+                  <TableCell className="px-6 py-3 align-middle font-semibold">
                     <div className="flex items-center gap-3">
                       <Skeleton className="size-9 rounded-full shrink-0" />
                       <Skeleton className="h-4 w-36" />
                     </div>
                   </TableCell>
-                  <TableCell className="px-4 py-4 text-right align-middle">
+                  <TableCell className="px-4 py-4 text-right align-middle font-semibold">
                     <Skeleton className="ml-auto h-4 w-12" />
                   </TableCell>
-                  <TableCell className="px-4 py-4 text-right align-middle">
+                  <TableCell className="px-4 py-4 text-right align-middle font-semibold">
                     <Skeleton className="ml-auto h-4 w-20" />
                   </TableCell>
-                  <TableCell className="px-4 py-4 text-right align-middle">
+                  <TableCell className="px-4 py-4 text-right align-middle font-semibold">
                     <Skeleton className="ml-auto h-4 w-16" />
                   </TableCell>
-                  <TableCell className="px-4 py-4 text-right align-middle">
+                  <TableCell className="px-4 py-4 text-right align-middle font-semibold">
                     <Skeleton className="ml-auto h-4 w-24" />
                   </TableCell>
-                  <TableCell className="px-4 py-4 align-middle">
+                  <TableCell className="px-4 py-4 align-middle font-semibold">
                     <Skeleton className="h-5 w-20 rounded-full" />
                   </TableCell>
-                  <TableCell className="px-6 py-3 text-right align-middle">
+                  <TableCell className="px-6 py-3 text-right align-middle font-semibold">
                     <div className="flex justify-end gap-2">
                       <Skeleton className="h-8 w-24 rounded-lg" />
                     </div>

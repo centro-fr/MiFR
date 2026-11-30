@@ -321,7 +321,7 @@ export function PanelListadoCobros({ onVerComprobante }: PanelListadoCobrosProps
                         key={cobro.id_pago}
                         className="transition-colors hover:bg-slate-50/70 dark:hover:bg-slate-800/50"
                       >
-                        <td className="px-6 py-3.5">
+                        <td className="px-6 py-3.5 font-semibold">
                           <div className="flex items-center gap-3">
                             <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-pink-100 text-xs font-black text-primary dark:bg-pink-950/60 dark:text-pink-300">
                               {inicialesDe(cobro.alumno.nombre, cobro.alumno.apellido)}
@@ -340,34 +340,34 @@ export function PanelListadoCobros({ onVerComprobante }: PanelListadoCobrosProps
                             )}
                           </div>
                         </td>
-                        <td className="px-4 py-3.5 text-sm text-slate-600 dark:text-slate-300">
+                        <td className="px-4 py-3.5 text-sm text-slate-700 dark:text-slate-200 font-semibold">
                           {nroReciboTexto}
                         </td>
-                        <td className="px-4 py-3.5 text-sm font-medium text-slate-700 dark:text-slate-200">
+                        <td className="px-4 py-3.5 text-sm text-slate-700 dark:text-slate-200 font-semibold">
                           {cobro.plan.nombre}
                         </td>
-                        <td className="px-4 py-3.5 text-sm text-slate-600 dark:text-slate-300">
+                        <td className="px-4 py-3.5 text-sm text-slate-700 dark:text-slate-200 font-semibold">
                           {nombreQuienCobro}
                         </td>
-                        <td className="px-4 py-3.5 text-sm text-slate-600 dark:text-slate-300">
+                        <td className="px-4 py-3.5 text-sm text-slate-700 dark:text-slate-200 font-semibold">
                           {formatearFecha(cobro.fecha_pago)}
                         </td>
                         {filtroForma === "TODOS" && (
-                          <td className="px-4 py-3.5 text-sm text-slate-600 dark:text-slate-300">
+                          <td className="px-4 py-3.5 text-sm text-slate-700 dark:text-slate-200 font-semibold">
                             {textoForma}
                           </td>
                         )}
-                        <td className="px-4 py-3.5 text-sm text-slate-600 dark:text-slate-300">
+                        <td className="px-4 py-3.5 text-sm text-slate-700 dark:text-slate-200 font-semibold">
                           {cobro.promocion ? (
                             cobro.promocion.nombre
                           ) : (
-                            <span className="font-normal text-slate-400 dark:text-slate-500">—</span>
+                            <span className="text-slate-500 dark:text-slate-400">—</span>
                           )}
                         </td>
                         <td className="px-4 py-3.5 font-bold text-slate-900 dark:text-white">
                           {formatearPrecio(cobro.monto)}
                         </td>
-                        <td className="px-6 py-3.5 text-right">
+                        <td className="px-6 py-3.5 text-right font-semibold">
                           <Button
                             type="button"
                             variant="outline"
