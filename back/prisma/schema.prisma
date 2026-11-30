@@ -587,6 +587,26 @@ model rutinas {
   @@index([id_profesora], map: "IXFK_rutinas_profesoras")
 }
 
+// Los ejercicios propios del centro. El buscador de la rutina los suma al catálogo público del front. Las
+// rutinas guardan el nombre, no el id: borrar o renombrar un ejercicio no cambia las rutinas ya cargadas.
+model ejercicios {
+  id_ejercicio   Int     @id(map: "PK_ejercicios") @default(autoincrement())
+  nombre         String  @unique(map: "UK_ejercicios_nombre") @db.VarChar(80)
+  grupo_muscular String? @db.VarChar(40)
+  equipamiento   String? @db.VarChar(40)
+  descripcion    String? @db.VarChar(500)
+}
+
+// Rutinas armadas sin alumno (ej. Movilidad): al cargar una rutina se copian sus días y ejercicios, y la
+// copia se edita sin tocar el modelo.
+model rutinas_modelo {
+  id_rutina_modelo Int     @id(map: "PK_rutinas_modelo") @default(autoincrement())
+  nombre           String  @unique(map: "UK_rutinas_modelo_nombre") @db.VarChar(100)
+  // días, ejercicios, series y repeticiones, con la forma de rutinas.contenido
+  contenido        Json
+  observaciones    String? @db.VarChar(500)
+}
+
 model tipos_medida {
   id_tipo_medida Int    @id(map: "PK_tipos_medida") @default(autoincrement())
   // ej. PESO, CINTURA

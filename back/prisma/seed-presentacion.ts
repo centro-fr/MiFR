@@ -7,6 +7,7 @@ import { cargarCatalogoSeguridad } from "../src/shared/db/catalogo-seguridad.js"
 import { cargarParametrosIniciales } from "../src/shared/db/parametros-iniciales.js";
 import { cargarPresentacion } from "../src/shared/db/presentacion/cargar.js";
 import { ALUMNOS } from "../src/shared/db/presentacion/elenco.js";
+import { cargarRutinasModeloDeEjemplo } from "../src/shared/db/rutinas-modelo-de-ejemplo.js";
 
 // Carga en la base local el centro de la presentación (src/shared/db/presentacion/): meses de
 // alumnos, cuotas, pagos, clases y asistencias, con las liquidaciones, las insignias y los avisos que
@@ -60,9 +61,11 @@ async function main(prisma: PrismaClient): Promise<void> {
     jwtService: new JwtService("carga-de-la-presentacion-sin-sesiones", "1m"),
   });
   const resumen = await cargarPresentacion(prisma, sistema);
+  const rutinasModelo = await cargarRutinasModeloDeEjemplo(prisma);
 
   console.log("Presentación cargada:");
   for (const [que, cuantos] of Object.entries(resumen)) console.log(`  ${que}: ${cuantos}`);
+  console.log(`  rutinas modelo: ${rutinasModelo}`);
   console.log("Para entrar sin Google, LOGIN_DESARROLLO=true en back/.env y alguno de estos emails:");
   console.log("  marina.sosa@example.com (propietaria y profesora), lucia.gomez@example.com (profesora),");
   console.log("  camila.perez@example.com (alumna), mariana.lopez@example.com (tutora)");

@@ -125,6 +125,15 @@ const OPERACIONES_ESPERADAS = [
   "patch /progreso/{id}",
   "delete /progreso/{id}",
   "get /alumnos/{id}/progreso",
+  "get /ejercicios",
+  "get /ejercicios/mas-usados",
+  "post /ejercicios",
+  "patch /ejercicios/{id}",
+  "delete /ejercicios/{id}",
+  "get /rutinas-modelo",
+  "post /rutinas-modelo",
+  "patch /rutinas-modelo/{id}",
+  "delete /rutinas-modelo/{id}",
 ];
 
 function listarOperaciones(documento: DocumentoOpenApi): string[] {

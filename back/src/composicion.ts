@@ -72,6 +72,10 @@ import { CierreMensualHonorariosService } from "./modules/gestion-honorarios/cie
 import { GestionRutinasYProgresoService } from "./modules/gestion-rutinas-y-progreso/gestion-rutinas-y-progreso.service.js";
 import { RutinaRepository } from "./modules/gestion-rutinas-y-progreso/rutina/rutina.repository.js";
 import { RutinaService } from "./modules/gestion-rutinas-y-progreso/rutina/rutina.service.js";
+import { EjercicioRepository } from "./modules/gestion-rutinas-y-progreso/ejercicio/ejercicio.repository.js";
+import { EjercicioService } from "./modules/gestion-rutinas-y-progreso/ejercicio/ejercicio.service.js";
+import { RutinaModeloRepository } from "./modules/gestion-rutinas-y-progreso/rutina-modelo/rutina-modelo.repository.js";
+import { RutinaModeloService } from "./modules/gestion-rutinas-y-progreso/rutina-modelo/rutina-modelo.service.js";
 import { ProgresoRepository } from "./modules/gestion-rutinas-y-progreso/progreso/progreso.repository.js";
 import { ProgresoService } from "./modules/gestion-rutinas-y-progreso/progreso/progreso.service.js";
 
@@ -258,6 +262,8 @@ export function construirSistema({ prisma, googleAuth, jwtService, push }: Pieza
       gestionRutinasYProgreso: new GestionRutinasYProgresoService(
         new RutinaService(rutinaRepository, alumnoService, profesorService),
         new ProgresoService(new ProgresoRepository(prisma), rutinaRepository, alumnoService, profesorService),
+        new EjercicioService(new EjercicioRepository(prisma)),
+        new RutinaModeloService(new RutinaModeloRepository(prisma)),
       ),
       gestionHonorarios,
       autenticacion,

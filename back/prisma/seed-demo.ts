@@ -10,6 +10,7 @@ import {
   INSCRIPCIONES_DEMO,
   PLANES_DEMO,
 } from "../src/shared/db/datos-demo.js";
+import { cargarRutinasModeloDeEjemplo } from "../src/shared/db/rutinas-modelo-de-ejemplo.js";
 
 // Carga en la base local los datos de prueba de src/shared/db/datos-demo.ts. Son para desarrollo:
 // el seed principal (seed.ts) es el único que se corre contra la base publicada.
@@ -36,6 +37,7 @@ async function main(prisma: PrismaClient): Promise<void> {
   await cargarCatalogoInsignias(prisma);
   await cargarParametrosIniciales(prisma);
   const { idProfesora, horariosCreados } = await cargarDatosDemo(prisma, emailMultirol);
+  const rutinasModelo = await cargarRutinasModeloDeEjemplo(prisma);
 
   console.log(
     `Profesoras de prueba: ${idProfesora.size} (multi-rol PROPIETARIA + PROFESORA: ${emailMultirol})`,
@@ -43,6 +45,7 @@ async function main(prisma: PrismaClient): Promise<void> {
   console.log(`Actividades de prueba: ${ACTIVIDADES_DEMO.map((a) => a.nombre).join(", ")}`);
   console.log(`Horarios nuevos: ${horariosCreados}`);
   console.log(`Planes de prueba: ${PLANES_DEMO.map((p) => p.nombre).join(", ")}`);
+  console.log(`Rutinas modelo nuevas: ${rutinasModelo}`);
   const nombre = (a: (typeof ALUMNOS_DEMO)[number]) => `${a.nombre} ${a.apellido}`;
   console.log(
     `Alumnos pre-inscriptos: ${ALUMNOS_DEMO.filter((a) => !a.activo)

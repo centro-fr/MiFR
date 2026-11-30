@@ -17,4 +17,13 @@ export const logicaRutinasNoConfigurada = {
   obtenerMiRutina: operacionNoConfigurada,
   listarMiRutinas: operacionNoConfigurada,
   listarMiProgreso: operacionNoConfigurada,
+  listarEjercicios: operacionNoConfigurada,
+  listarEjerciciosMasUsados: operacionNoConfigurada,
+  crearEjercicio: operacionNoConfigurada,
+  actualizarEjercicio: operacionNoConfigurada,
+  eliminarEjercicio: operacionNoConfigurada,
+  listarRutinasModelo: operacionNoConfigurada,
+  crearRutinaModelo: operacionNoConfigurada,
+  actualizarRutinaModelo: operacionNoConfigurada,
+  eliminarRutinaModelo: operacionNoConfigurada,
 } satisfies ILogicaRutinasYProgreso;
