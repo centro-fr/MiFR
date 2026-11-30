@@ -376,6 +376,21 @@ package "RUTINAS Y PROGRESO" {
       peso_sugerido : VARCHAR(20) <color:#6B7280><size:11>texto libre: '5kg','corporal'</size></color>
       observaciones : VARCHAR(255)
   }
+  entity "ejercicios" as ejercicios <<Rutinas>> {
+    * <color:#DAA520><&key></color> id_ejercicio : SERIAL <color:#DAA520>PK</color>
+    --
+    * <color:#9CA3AF><&link-intact></color> nombre : VARCHAR(80) <color:#9CA3AF>UK</color> <color:#6B7280><size:11>los propios del centro; se suman al catálogo público</size></color>
+      grupo_muscular : VARCHAR(40)
+      equipamiento : VARCHAR(40)
+      descripcion : VARCHAR(500)
+  }
+  entity "rutinas_modelo" as rutinas_modelo <<Rutinas>> {
+    * <color:#DAA520><&key></color> id_rutina_modelo : SERIAL <color:#DAA520>PK</color>
+    --
+    * <color:#9CA3AF><&link-intact></color> nombre : VARCHAR(100) <color:#9CA3AF>UK</color> <color:#6B7280><size:11>ej. Movilidad</size></color>
+    * contenido : JSONB <color:#6B7280><size:11>días y ejercicios, como en rutinas; se copia al cargar una</size></color>
+      observaciones : VARCHAR(500)
+  }
   entity "registros_progreso" as registros_progreso <<Rutinas>> {
     * <color:#DAA520><&key></color> id_registro : SERIAL <color:#DAA520>PK</color>
     --

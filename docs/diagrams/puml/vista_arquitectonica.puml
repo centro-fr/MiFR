@@ -192,9 +192,13 @@ package "Capa de Logica de Negocio Persistente" as CapaPersistente <<subsystem>>
   package "GestionRutinasYProgreso" as GestionRutinasYProgreso <<subsystem>> {
     component "RegistroProgreso" as RegistroProgreso
     component "Rutina"           as Rutina
+    component "Ejercicio"        as Ejercicio
+    component "RutinaModelo"     as RutinaModelo
     interface "IInfoProgreso"    as I_InfoProgreso
     RegistroProgreso -right- I_InfoProgreso
     RegistroProgreso -[hidden]down-> Rutina
+    Rutina -[hidden]right-> Ejercicio
+    Ejercicio -[hidden]right-> RutinaModelo
   }
   interface "IInfoProfesores" as R_GRP_InfoProfesores
   interface "IInfoAlumnos"    as R_GRP_InfoAlumnos
